@@ -9,6 +9,8 @@
 
 > 安全与准确性补丁（外部审计 2026-11 的 P0/P1/P2 修复 + 匹配逻辑收紧 + Pages 落地页）。
 > Android `versionCode 29 / versionName 2.9.1`，与 2.9.0 同一把 release 密钥签名，可直接覆盖升级。
+> **正式包已发布**：3,689,348 B，`sha256 = aa7c76fa5ff2e2d4dc711ddf0c7ecb93e3f7d78b1e2cad8751e2a80e1de04991`；
+> 由推 `v2.9.1` tag 触发的 CI 签名构建，已同步 update.json / Gitee dist / GitHub Release 附件 / Gitee 镜像。
 
 ### 安全
 

@@ -47,7 +47,20 @@
 - 桌面端 `node _unit_check.js` 84 项通过（含 6 条加密/迁移断言），`npm run lint` 46 个 JS 文件通过；
 - CI：单元测试 / 找券流水线门禁 / ktlint / Debug 构建 / Desktop / Security / Pages 全绿（发布前以 run 为准）。
 
-## 已知限制 / 未做（需要产品决策或外部凭据）
+## 产物校验（2026-11-29 正式发布）
+
+- `PriceLens-2.9.1.apk` — 3,689,348 B
+  - sha256 `aa7c76fa5ff2e2d4dc711ddf0c7ecb93e3f7d78b1e2cad8751e2a80e1de04991`
+  - 证书 DN `CN=wuliao00, OU=PriceLens, O=PriceLens, L=Internet, C=CN`
+  - 证书 SHA-256 `c759cbb8ca2bda75799d75336d615390ec5737d83cb588703bef09821205b5e0`
+    （与 2.7.0–2.9.0 同一把 release 密钥，可直接覆盖升级）
+  - Gitee 免登录直链：`https://gitee.com/wuliao11541/PriceLens/raw/dist/PriceLens-2.9.1.apk`
+  - GitHub Release：`https://github.com/wuliao00/PriceLens/releases/download/v2.9.1/PriceLens-2.9.1.apk`
+- 构建链路：推 `v2.9.1` tag 触发 GitHub Actions（ubuntu-latest / JDK 21）：单元测试 → ktlint →
+  Debug 构建 → 用正式 release keystore 签名 `assembleRelease` → Create Release（正文自动追加
+  APK sha256/size）。真机已验证 2.9.1 覆盖安装 2.9.0（versionCode 27→29，`firstInstallTime` 不变）。
+- 站点：`https://wuliao00.github.io/PriceLens/` 落地页随 main 自动部署。
+
 
 - **官方 API 与 ID 匹配**：淘宝客/京东联盟/多多客的官方 API 需要申请 appkey/secret，跨平台同款需要用户确认
   一次商品映射；这两件不是代码内部能凭空补的，见 `docs/security/2026-11-audit-response.md` 的路线图。
