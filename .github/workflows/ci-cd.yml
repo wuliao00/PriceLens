@@ -3,6 +3,9 @@ name: CI/CD Pipeline
 on:
   push:
     branches: [main, develop]
+    # 2026-11：正式发布改由「推 tag」触发（本机 gh token 失效时也能出包）。
+    # 下面 android-build 的签名步骤 + Create Release job 都同时认 release 事件与 v* tag。
+    tags: ["v*"]
   pull_request:
     branches: [main, develop]
   release:
@@ -119,8 +122,8 @@ jobs:
           path: app/build/outputs/apk/debug/app-debug.apk
           retention-days: 7
       
-      - name: 构建 Release APK (仅 Release 事件)
-        if: github.event_name == 'release' && env.HAS_RELEASE_KEYS == 'true'
+      - name: 构建 Release APK (Release 事件或 v* tag)
+        if: (github.event_name == 'release' || (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v'))) && env.HAS_RELEASE_KEYS == 'true'
         env:
           PRICLENS_STORE_B64: ${{ secrets.PRICLENS_STORE_B64 }}
           PRICLENS_STORE_PASSWORD: ${{ secrets.PRICLENS_STORE_PASSWORD }}
@@ -138,14 +141,14 @@ jobs:
           ./gradlew :app:assembleRelease --no-daemon
       
       - name: 说明：Release APK 由本机出包（CI 无签名密钥）
-        if: github.event_name == 'release' && env.HAS_RELEASE_KEYS != 'true'
+        if: (github.event_name == 'release' || (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v'))) && env.HAS_RELEASE_KEYS != 'true'
         run: |
           echo "::notice::仓库未配置 PRICLENS_STORE_FILE 等签名密钥，CI 不产出 release 包。"
           echo "正式包由本机 assembleRelease + debug.keystore 签名后放到 dist 孤儿分支与 GitHub Release；"
           echo "流程见 docs/DEVELOPMENT.md 的「本机构建环境」与 5.1/5.2 节。"
 
-      - name: 上传 Release APK (仅 Release 事件)
-        if: github.event_name == 'release' && env.HAS_RELEASE_KEYS == 'true'
+      - name: 上传 Release APK (Release 事件或 v* tag)
+        if: (github.event_name == 'release' || (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v'))) && env.HAS_RELEASE_KEYS == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: app-release-apk
@@ -335,7 +338,8 @@ jobs:
     name: Create Release
     runs-on: ubuntu-latest
     needs: [android-build, desktop-build]
-    if: github.event_name == 'release'
+    # 两种触发都允许：GitHub Release 事件，或直接推 v* tag（本机 gh token 失效时的发布通道）
+    if: github.event_name == 'release' || (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v'))
     env:
       # 与 android-build 同一套存在性判定：没签名密钥时下载/重命名步骤一并跳过（否则 release job 必红）
       HAS_RELEASE_KEYS: ${{ secrets.PRICLENS_STORE_B64 != '' }}
@@ -366,7 +370,8 @@ jobs:
         env:
           # 事件字段走 env 传进 shell，不直接内插进 `run:`：tag 名是事件可控字段，
           # 写死在命令行里就是注入面（本仓库为 workflow_dispatch 的 inputs 立过同一条规矩）。
-          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          # release 事件与 tag push 事件统一用 github.ref_name（前者也等于 tag 名）。
+          RELEASE_TAG: ${{ github.ref_name }}
         run: |
           # 目标名必须纯 ASCII。上一版这里用的是中文长名
           # `PriceLens比价助手_vX.Y.Z_免费开源_作者莫.apk`，GitHub 把非 ASCII 全剥掉后
@@ -377,12 +382,44 @@ jobs:
           mv release-assets/app-release.apk "release-assets/$NAME"
           echo "release job 产物名：$NAME"
       
+      - name: 准备 Release 说明
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          # tag push 通道没有 event.release 对象，一律从仓库里的 RELEASE_NOTES_<tag>.md 取正文；
+          # 缺失时退化成一行标题，不阻断发版（正文可事后编辑）。
+          NOTES="RELEASE_NOTES_${RELEASE_TAG}.md"
+          if [ -f "$NOTES" ]; then
+            cp "$NOTES" release-body.md
+            echo "release body: $NOTES"
+          else
+            echo "PriceLens ${RELEASE_TAG}" > release-body.md
+            echo "::notice::未找到 $NOTES，Release 正文使用占位标题"
+          fi
+          # 把本次构建出的 APK 实际 sha256/size 追加进正文：update.json 与 dist 分支都引用它，
+          # 避免"正文手抄哈希"和真实产物对不上（2026-11 审计要求产物可校验）。
+          APK=$(ls release-assets/PriceLens-*.apk 2>/dev/null | head -n 1 || true)
+          if [ -n "$APK" ]; then
+            SHA=$(sha256sum "$APK" | awk '{print $1}')
+            SIZE=$(stat -c%s "$APK")
+            {
+              echo ""
+              echo "## 产物校验（本次 CI 构建，自动写入）"
+              echo ""
+              echo "- \`$(basename "$APK")\` — ${SIZE} B"
+              echo "- sha256 \`${SHA}\`"
+            } >> release-body.md
+            echo "APK sha256=${SHA} size=${SIZE}"
+          fi
+
       - name: 发布 Release 资源
         uses: softprops/action-gh-release@v1
         with:
+          tag_name: ${{ github.ref_name }}
           files: release-assets/*
+          body_path: release-body.md
           draft: false
-          prerelease: ${{ github.event.release.prerelease }}
+          prerelease: ${{ github.event.release.prerelease || false }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 

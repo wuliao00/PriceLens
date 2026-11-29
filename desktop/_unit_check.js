@@ -13,6 +13,7 @@
  *   - utils/content-risk.js 商单/夸大词库、联合投稿、否定语境豁免
  *   - crawlers/bilibili.js 搜索响应解析（业务码 + risk 注入）
  *   - cache/storage.js v2.2 单条 watch → v2.3 watches[] 迁移
+ *   - cache/storage.js 敏感字段（apikey/cookie/token）加密落盘、旧明文迁移与坏密文清空
  *   - utils/price-advice.js 历史分位购买建议（样本门槛/低位/中位/高位）
  *   - utils/watch-state.js 盯价状态机（到价一次、回升 2% 再武装、失败隔离、提醒历史）
  *   - utils/platform-compare.js 多平台聚合（平台归一/最低价/价差/空池）
@@ -39,7 +40,10 @@ const { parseSearchPage: parseShihuoPage } = require('./src/main/crawlers/shihuo
 const { parseSearchResponse: parseBiliSearch } = require('./src/main/crawlers/bilibili');
 const { assess: assessContentRisk } = require('./src/main/utils/content-risk');
 const { advise } = require('./src/main/utils/price-advice');
-const { normalizeWatches, newWatchId } = require('./src/main/cache/storage');
+const {
+  normalizeWatches, newWatchId,
+  _testProtectSecrets, _testRevealSecrets, _testNeedsSecretMigration,
+} = require('./src/main/cache/storage');
 const { nextWatchState, failedWatchState } = require('./src/main/utils/watch-state');
 const { comparePlatforms, mallOf } = require('./src/main/utils/platform-compare');
 const { buildBackup, parseBackup, mergeBackup } = require('./src/main/utils/backup');
@@ -471,6 +475,82 @@ check('invalid url / target are dropped; duplicate urls keep the first', () => {
 });
 check('new watch ids are unique', () => {
   assert.notStrictEqual(newWatchId(), newWatchId());
+});
+
+// ===== P1-3 敏感字段加密落盘（safeStorage 桩，不依赖 electron） =====
+console.log('== 敏感字段加密 / 明文迁移（safeStorage 桩） ==');
+/** 桩 encode：返回带 STUB: 标记的 base64，证明走的是注入函数 */
+const stubEncode = (plain) => `STUB:${Buffer.from(String(plain), 'utf8').toString('base64')}`;
+/** 桩 decode：校验载荷形态后解回明文 */
+const stubDecode = (payload) => {
+  assert.ok(payload.startsWith('STUB:'), `decode 收到的应是编码载荷，实际 ${String(payload).slice(0, 12)}`);
+  return Buffer.from(payload.slice('STUB:'.length), 'base64').toString('utf8');
+};
+const SECRET_KEYS = ['linkstars_apikey', 'mmb_cookie', 'mobileSyncToken'];
+const plainSettings = {
+  theme: 'dark',
+  watches: [{ id: 'w1', url: 'https://item.jd.com/1.html', target: 100 }],
+  linkstars_apikey: 'ak-secret-123',
+  mmb_cookie: 'SID=cookie-value; foo=bar',
+  mobileSyncEnabled: true,
+  mobileSyncToken: 'tok-abc-123',
+};
+const diskSettings = _testProtectSecrets(plainSettings, stubEncode);
+
+check('secret fields are enc:v1 encrypted on disk while other fields stay readable', () => {
+  for (const key of SECRET_KEYS) {
+    assert.ok(diskSettings[key].startsWith('enc:v1:'), `${key} 落盘应以 enc:v1: 开头`);
+    assert.ok(!diskSettings[key].includes(plainSettings[key]), `${key} 密文不应包含明文`);
+  }
+  assert.strictEqual(diskSettings.theme, 'dark');
+  assert.strictEqual(diskSettings.mobileSyncEnabled, true);
+  assert.deepStrictEqual(diskSettings.watches, plainSettings.watches);
+  assert.strictEqual(plainSettings.linkstars_apikey, 'ak-secret-123', 'protect 不应修改入参（内存仍为明文）');
+});
+check('ciphertext round-trips back to the in-memory plaintext', () => {
+  assert.deepStrictEqual(_testRevealSecrets(diskSettings, stubDecode), plainSettings);
+});
+check('already encrypted values are not double wrapped', () => {
+  const again = _testProtectSecrets(diskSettings, stubEncode);
+  for (const key of SECRET_KEYS) assert.strictEqual(again[key], diskSettings[key]);
+  assert.ok(!again.mmb_cookie.includes('enc:v1:enc:v1:'));
+});
+check('legacy plaintext is detected for migration, encrypted/empty is not', () => {
+  assert.strictEqual(_testNeedsSecretMigration(plainSettings), true);
+  assert.strictEqual(_testNeedsSecretMigration(diskSettings), false);
+  assert.strictEqual(_testNeedsSecretMigration({ ...plainSettings, ...Object.fromEntries(SECRET_KEYS.map((k) => [k, ''])) }), false);
+  // 混合：已加密 + 旧明文 → 仍需迁移（只把明文那条加密）
+  assert.strictEqual(_testNeedsSecretMigration({ ...plainSettings, mmb_cookie: 'legacy-cookie' }), true);
+});
+check('corrupt ciphertext is cleared with a warning, never used as plaintext', () => {
+  const warnings = [];
+  const originalWarn = console.warn;
+  console.warn = (msg) => warnings.push(String(msg));
+  let broken;
+  try {
+    broken = _testRevealSecrets({
+      ...diskSettings,
+      linkstars_apikey: 'enc:v1:not-base64!!!',
+      mobileSyncToken: 'enc:v1:', // 空载荷
+    }, (payload) => {
+      if (payload === 'not-base64!!!' || payload === '') throw new Error('bad ciphertext');
+      return stubDecode(payload);
+    });
+  } finally {
+    console.warn = originalWarn;
+  }
+  assert.strictEqual(broken.linkstars_apikey, '');
+  assert.strictEqual(broken.mobileSyncToken, '');
+  assert.strictEqual(broken.mmb_cookie, plainSettings.mmb_cookie, '其它字段应照常解密');
+  assert.ok(!Object.values(broken).includes('enc:v1:not-base64!!!'), '坏密文不得留在内存里当明文用');
+  assert.ok(warnings.some((m) => m.includes('linkstars_apikey')), '坏密文应有警告日志');
+});
+check('encryption-unavailable falls back to plaintext instead of dropping the value', () => {
+  const fallback = _testProtectSecrets(plainSettings, () => null);
+  for (const key of SECRET_KEYS) {
+    assert.strictEqual(fallback[key], plainSettings[key]);
+    assert.ok(!String(fallback[key]).startsWith('enc:v1:'));
+  }
 });
 
 // ===== 历史分位购买建议 =====

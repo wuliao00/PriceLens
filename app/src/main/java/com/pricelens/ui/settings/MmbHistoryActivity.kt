@@ -75,6 +75,11 @@ class MmbHistoryActivity : ComponentActivity() {
             settings.userAgentString = DESKTOP_UA
             webChromeClient = WebChromeClient()
             webViewClient = object : WebViewClient() {
+                // 安全审计 P1：页面/开放重定向不得把 WebView 带出 manmanbuy.com（Cookie 注入范围之外
+                // 的站外页面一律拦截，避免钓鱼页/下载器借壳）。与 ManmanbuyLoginActivity 同一条白名单。
+                override fun shouldOverrideUrlLoading(view: WebView?, url: String?): Boolean =
+                    url == null || !ManmanbuyHosts.isAllowed(url)
+
                 override fun onPageFinished(view: WebView?, url: String?) {
                     polls = 0
                     handler.postDelayed(pollTick, 1200)

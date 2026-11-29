@@ -5,6 +5,51 @@
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## [2.9.1] - 2026-11-29
+
+> 安全与准确性补丁（外部审计 2026-11 的 P0/P1/P2 修复 + 匹配逻辑收紧 + Pages 落地页）。
+> Android `versionCode 29 / versionName 2.9.1`，与 2.9.0 同一把 release 密钥签名，可直接覆盖升级。
+
+### 安全
+
+- **P0 修复：Shizuku UserService 调用方校验**：`ShizukuShellService.exec()` 现在先校验
+  `Binder.getCallingUid()` 是否属于本应用——服务端用 shell 自己的 `pm list packages -U <包名>` 反查
+  （`ShellCallerGuard` 纯函数、整行精确匹配；`com.pricelens` 与 `com.pricelens.dev` 不互相串）。
+  不通过返回固定文案并记日志；`pm` 3s 超时默认拒绝。此前任何持有 Shizuku 权限的应用都能 bind 本服务
+  并执行任意 shell，现已收口；自定义脚本功能保留（调用方仍必须本应用）。
+- **P1 修复：`BootCompletedReceiver` 改为 `exported="false"`**（系统广播照常投递）。
+- **P1 修复：慢慢买历史页 WebView 域名锁**：`MmbHistoryActivity` 补 `shouldOverrideUrlLoading`，
+  只允许 `manmanbuy.com` 及子域（http/https）；与登录页共用 `ManmanbuyHosts` 白名单，覆盖后缀/前缀陷阱
+  与非 http(s) scheme。
+- **P1 修复（桌面端）：凭证明文落盘**：`linkstars_apikey`/`mmb_cookie`/`mobileSyncToken` 改用 Electron
+  `safeStorage`（Windows DPAPI）加密为 `enc:v1:<base64>`；启动自动迁移旧明文、坏密文清空并告警、
+  加密不可用时明文回退且只 warn 一次；仍走 tmp+rename 原子写并串行化。
+- **P2 修复（桌面端）：局域网同步 token 轮换**：每次启用 / 每次启动恢复都重新生成随机 token，
+  运行中立即生效，落盘自动加密；旧 token 不再长期有效。
+
+### 数据准确性
+
+- 新增 `KeywordCandidateGuard`：仅对 `KEYWORD_SEARCH` 通道的候选再加一道同款闸——拒绝二手/官翻/激活机、
+  多机型混卖链接、以及内存+存储组合与目标不一致的候选（支持 1TB→1024GB 归一）；有平台 ID 的直查/
+  慢慢买/星罗样本不经过。对应审计「标题模糊匹配 + 0.5–2.0 比值太松」。
+- 品类词表从 7 个扩到 49 个（显示器/家电/键鼠/路由/扫地机/鞋服/母婴等），Android 与桌面端同步；
+  只用多字词，避免"包装/套餐"误命中。
+
+### 站点与发布
+
+- 新增 `docs/index.html` 落地页（简介 + 下载 + 真机截图 + 功能/隐私 + 宣传片入口），修复
+  `https://wuliao00.github.io/PriceLens/` 404（CI 的 Pages 部署步骤原本存在，缺的是根索引文件）；
+  README 增加在线介绍页入口。
+- CI 支持「推 `v*` tag」直接发版（除原 release 事件外）：tag 触发时读取 `RELEASE_NOTES_<tag>.md` 作为
+  Release 正文，并把 CI 实际构建 APK 的 sha256/size 自动追加进正文。
+- 新增 `docs/security/2026-11-audit-response.md`：逐条记录审计处置、事实更正与未做路线图。
+
+### 测试
+
+- 新增 JVM 单测：`ShellCallerGuardTest`、`ManmanbuyHostsTest`、`KeywordCandidateGuardTest`。
+- 桌面端 `node _unit_check.js` 84 项通过（含 6 条加密/迁移断言）；`npm run lint` 46 个 JS 文件通过。
+- CI 门禁：单元测试 / 找券流水线 / ktlint / Debug 构建 / Desktop / Security / Pages。
+
 ## [2.9.0] - 2026-11-09
 
 > 大更新：Android 端 UI 整体重做（「熔金行情」品牌化）+ 两个新引擎（信息源准确性、自动追价/价保助手）。

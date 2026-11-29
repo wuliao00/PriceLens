@@ -18,6 +18,11 @@ import kotlinx.coroutines.flow.asStateFlow
  * 状态检测为响应式：注册 Binder 生命周期回调（received/dead/授权结果），
  * Shizuku 在后台启动/停止/授权时状态流自动更新，UI 无需手动刷新、无需轮询。
  * 命令执行走官方 UserService（AIDL）通道：bindUserService → IShellService.exec。
+ *
+ * 安全边界（2026-11 审计 P0）：UserService 由 [ShizukuShellService] 在本应用 tick 内做
+ * 「调用方 UID 必须是本应用」校验；本类只负责绑定与结果透传，不承担信任判断。
+ * 自定义脚本仍是用户显式创建并点击运行的本地功能——它不扩大攻击面，因为服务端会拒绝
+ * 非本应用的调用方（见 ShellCallerGuard）。
  */
 object ShizukuHelper {
 
@@ -155,7 +160,9 @@ object ShizukuHelper {
                 try {
                     val shell = IShellService.Stub.asInterface(binder)
                     output = shell.exec(cmd)
-                    ok = true
+                    // 服务端调用方校验失败时返回固定文案（不抛异常穿过 Binder）；
+                    // 本应用正常调用不会命中，但这里仍按失败处理，避免把拒绝文案当成功输出展示。
+                    ok = !output.startsWith(ShellCallerGuard.FORBIDDEN_MESSAGE)
                 } catch (e: Exception) {
                     output = e.message ?: ""
                 } finally {

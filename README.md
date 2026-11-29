@@ -6,12 +6,18 @@
 >
 > Android 无障碍增强版 + Windows Electron 桌面版（安装器 + 便携版）+ Chrome/Edge 浏览器扩展
 >
-> 作者：**莫** | 版本：Android v2.9.0（正式版）/ Desktop v2.7.0 / Extension v1.0.0（安装包以 Releases 为准）
+> 作者：**莫** | 版本：Android v2.9.1（安全与准确性补丁）/ Desktop v2.7.0 / Extension v1.0.0（安装包以 Releases 为准）
+>
+> **v2.9.1（2026-11-29）安全与准确性补丁**：修复 Shizuku UserService 调用方校验缺失（P0）+
+> 开机接收器导出 + 慢慢买 WebView 域名锁；桌面端凭证明文落盘改 `safeStorage`（DPAPI）加密、
+> 局域网同步 token 每次启用/启动轮换；关键词同款候选增加附加闸、品类词表补全。
+> 详见 [CHANGELOG](CHANGELOG.md)、[审计处置记录](docs/security/2026-11-audit-response.md)、
+> [Release Notes v2.9.1](RELEASE_NOTES_v2.9.1.md)。
+>
+> 🏠 **在线介绍页**：<https://wuliao00.github.io/PriceLens/>（含下载、真机截图、宣传片入口）
 >
 > **v2.9.0（2026-11-09 正式发布）大更新**：Android UI 全量重做（「熔金行情」）+ 信息源准确性引擎 + 自动追价/价保助手。
-> 详见 [CHANGELOG 2.9.0](CHANGELOG.md)、[Release Notes](RELEASE_NOTES_v2.9.0.md) 与
-> [真机验证记录](docs/verification-2.9.0/README.md)；正式 APK 已发布（3,689,348 B，
-> `sha256 = 056650f5f4b3740eb0f762e93fd7695f1604b729ee63c2a90b85cfd7cf8de9c8`）。
+> 详见 [CHANGELOG 2.9.0](CHANGELOG.md) 与 [真机验证记录](docs/verification-2.9.0/README.md)。
 
 [![许可证：MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Android](https://img.shields.io/badge/Platform-Android-green.svg)](https://github.com/wuliao00/PriceLens/releases)

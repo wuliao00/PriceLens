@@ -18,7 +18,6 @@ import androidx.activity.OnBackPressedCallback
 import com.pricelens.R
 import com.pricelens.data.repository.SettingsRepository
 import dagger.hilt.android.AndroidEntryPoint
-import java.net.URI
 import javax.inject.Inject
 
 /**
@@ -42,7 +41,8 @@ class ManmanbuyLoginActivity : ComponentActivity() {
             settings.domStorageEnabled = true
             webChromeClient = WebChromeClient()
             webViewClient = object : WebViewClient() {
-                override fun shouldOverrideUrlLoading(view: WebView?, url: String?): Boolean = url == null || !isManmanbuy(url)
+                override fun shouldOverrideUrlLoading(view: WebView?, url: String?): Boolean =
+                    url == null || !ManmanbuyHosts.isAllowed(url)
 
                 override fun onPageFinished(view: WebView?, url: String?) {
                     view?.evaluateJavascript(FORM_FIX_JS, null)
@@ -152,12 +152,5 @@ class ManmanbuyLoginActivity : ComponentActivity() {
   document.addEventListener('focusin', scan, true);
 })();
 """
-
-        private fun isManmanbuy(rawUrl: String): Boolean = try {
-            val host = URI(rawUrl).host?.lowercase() ?: return false
-            host == "manmanbuy.com" || host.endsWith(".manmanbuy.com")
-        } catch (_: Exception) {
-            false
-        }
     }
 }

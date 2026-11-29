@@ -601,6 +601,7 @@ function registerIpcHandlers({ getMainWindow, logger, takePendingOpen }) {
   let mobileSyncToken = storage.getSettings().mobileSyncToken;
   if (!mobileSyncToken) {
     mobileSyncToken = crypto.randomBytes(9).toString('hex');
+    // 落盘由 storage.updateSettings 自动加密（settings.json 中为 enc:v1:...）
     storage.updateSettings({ mobileSyncToken });
   }
 
@@ -627,13 +628,30 @@ function registerIpcHandlers({ getMainWindow, logger, takePendingOpen }) {
     return { ok: true, ...mobileSync.getInfo() };
   }
 
+  /**
+   * 轮换手机联动口令：生成新随机 token → 立即让服务用新口令校验 → 加密落盘。
+   * 旧 token 立即失效，避免一个口令长期有效（被抓包后一直能用）。
+   * @returns {string} 新 token（明文，仅内存/UI 展示用）
+   */
+  function rotateMobileSyncToken() {
+    mobileSyncToken = crypto.randomBytes(9).toString('hex');
+    mobileSync.token = mobileSyncToken; // 运行中也会立即改用新口令
+    storage.updateSettings({ mobileSyncToken }); // settings.json 落盘自动加密
+    return mobileSyncToken;
+  }
+
   ipcMain.handle('sync:get-info', () => mobileSyncInfo());
 
   ipcMain.handle('sync:set-enabled', async (_e, enabled) => {
     const on = Boolean(enabled);
     try {
-      if (on) await mobileSync.start();
-      else await mobileSync.stop();
+      if (on) {
+        // 每次「关 → 开」都轮换口令；已在运行时（如启动恢复）不重复轮换
+        if (!mobileSync.running) rotateMobileSyncToken();
+        await mobileSync.start();
+      } else {
+        await mobileSync.stop();
+      }
       storage.updateSettings({ mobileSyncEnabled: on });
       return mobileSyncInfo();
     } catch (err) {
@@ -645,15 +663,15 @@ function registerIpcHandlers({ getMainWindow, logger, takePendingOpen }) {
   ipcMain.handle('sync:regenerate-token', async () => {
     const wasRunning = mobileSync.running;
     if (wasRunning) await mobileSync.stop();
-    mobileSyncToken = crypto.randomBytes(9).toString('hex');
-    storage.updateSettings({ mobileSyncToken });
-    mobileSync.token = mobileSyncToken;
+    rotateMobileSyncToken();
     if (wasRunning) await mobileSync.start();
     return mobileSyncInfo();
   });
 
   // 开机恢复：用户上次显式开启才启动；绑定失败如实回退为关闭
   if (storage.getSettings().mobileSyncEnabled) {
+    // 安全：每次应用启动恢复同步都重新生成口令，上次会话的 token 不再长期有效
+    rotateMobileSyncToken();
     mobileSync.start()
       .then(() => logger.info('手机联动服务已恢复'))
       .catch((err) => {

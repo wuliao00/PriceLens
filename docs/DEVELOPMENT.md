@@ -498,6 +498,14 @@ PRICLENS_KEY_PASSWORD=****
 # 5. 上传 GitHub Release
 gh release create vX.Y.Z app/build/outputs/apk/release/app-release.apk ...
 
+# 5.0（2026-11 起）CI 直发版：推 tag 即可，不需要本机 gh token
+#   git tag vX.Y.Z && git push origin vX.Y.Z && git push gitee vX.Y.Z
+#   tag push 会触发 ci-cd.yml：
+#     android-build 用 secret PRICLENS_STORE_B64 签名 → Create Release job 自动建 Release，
+#     附上 PriceLens-X.Y.Z.apk + desktop 分发包；正文取仓库里的 RELEASE_NOTES_<tag>.md，
+#     并把 CI 实际构建 APK 的 sha256/size 自动追加到正文（不再手抄哈希）。
+#   原 release 事件通道仍然兼容；没有签名 secret 时 CI 只会打 notice、不产出正式包。
+
 # 5.1 【v2.6.0 起必做】把签名后的 release 包放到两个远端的**孤儿分支 dist** 上，
 #     用 raw 直链对外提供（Gitee 附件上传要登录态，SSH 与 CI 都推不上去；2.2 MB 在
 #     Gitee raw 免登录的 10 MB 上限内，所以走 dist 分支而不是发行版附件）：

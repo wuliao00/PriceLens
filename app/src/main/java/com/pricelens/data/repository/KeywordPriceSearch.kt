@@ -4,6 +4,7 @@ import com.pricelens.data.local.AppDatabase
 import com.pricelens.data.remote.JdApi
 import com.pricelens.data.remote.LinkstarsApi
 import com.pricelens.domain.AutoTrackPolicy
+import com.pricelens.domain.KeywordCandidateGuard
 import com.pricelens.domain.PriceSample
 import com.pricelens.domain.PriceSampling
 import com.pricelens.domain.PriceSource
@@ -169,6 +170,13 @@ class KeywordPriceSearch @Inject constructor(
             for (candidate in candidates) {
                 if (!AutoTrackPolicy.matchOffer(keyword, candidate.title, candidate.price).accepted) continue
                 if (!AutoTrackPolicy.isPriceRatioReasonable(candidate.price, reference)) continue
+                // 2026-11 审计：关键词候选再过一道同款附加闸（二手/多机型混卖/规格不一致），
+                // 只对这一路生效；有平台 ID 的直查/慢慢买样本不经过这里。
+                val guard = KeywordCandidateGuard.rejectReason(title, candidate.title)
+                if (guard != null) {
+                    LogT.i("价保取价：${source.label}候选被同款闸拒绝（$guard）：${candidate.title.take(40)}")
+                    continue
+                }
                 accepted += candidate to source.label
             }
         }
@@ -223,6 +231,11 @@ class KeywordPriceSearch @Inject constructor(
                 val match = AutoTrackPolicy.matchOffer(keyword, candidate.title, candidate.price)
                 if (!match.accepted) return@mapNotNull null
                 if (!AutoTrackPolicy.isPriceRatioReasonable(candidate.price, reference)) return@mapNotNull null
+                val guard = KeywordCandidateGuard.rejectReason(target.title, candidate.title)
+                if (guard != null) {
+                    LogT.i("同款搜索：${source.label}候选被同款闸拒绝（$guard）：${candidate.title.take(40)}")
+                    return@mapNotNull null
+                }
                 candidate to match.relevance
             }.sortedWith(candidateComparator(reference, source))
             val best = accepted.firstOrNull() ?: continue

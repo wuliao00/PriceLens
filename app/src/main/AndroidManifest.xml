@@ -112,11 +112,13 @@
                 android:value="price_watch_keepalive" />
         </service>
 
-        <!-- 开机自启动：重新登记 WorkManager 周期任务（盯价 + 缓存清理） -->
+        <!-- 开机自启动：重新登记 WorkManager 周期任务（盯价 + 缓存清理）
+             安全审计 P1（2026-11）：不需要导出的系统广播接收器不能 exported=true，
+             系统广播（BOOT_COMPLETED 为 protected broadcast）仍会照常投递。 -->
         <receiver
             android:name=".worker.BootCompletedReceiver"
             android:enabled="true"
-            android:exported="true">
+            android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <category android:name="android.intent.category.DEFAULT" />

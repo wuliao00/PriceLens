@@ -39,8 +39,8 @@ android {
         targetSdk = 35
         // 2.9.0 大更新（UI 熔金行情 + 信息源准确性 + 自动追价/价保）。
         // 发布真源仍是这里：出正式包前先提交本变更，再跑 build-apk.ps1，别只改 README。
-        versionCode = 28
-        versionName = "2.9.0"
+        versionCode = 29
+        versionName = "2.9.1"
     }
 
     signingConfigs {
