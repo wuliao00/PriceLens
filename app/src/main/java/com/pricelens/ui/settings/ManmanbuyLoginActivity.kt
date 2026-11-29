@@ -41,8 +41,7 @@ class ManmanbuyLoginActivity : ComponentActivity() {
             settings.domStorageEnabled = true
             webChromeClient = WebChromeClient()
             webViewClient = object : WebViewClient() {
-                override fun shouldOverrideUrlLoading(view: WebView?, url: String?): Boolean =
-                    url == null || !ManmanbuyHosts.isAllowed(url)
+                override fun shouldOverrideUrlLoading(view: WebView?, url: String?): Boolean = url == null || !ManmanbuyHosts.isAllowed(url)
 
                 override fun onPageFinished(view: WebView?, url: String?) {
                     view?.evaluateJavascript(FORM_FIX_JS, null)
