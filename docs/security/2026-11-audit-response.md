@@ -1,4 +1,4 @@
-# 2026-11 外部审计 · 处置记录与事实核对
+﻿# 2026-11 外部审计 · 处置记录与事实核对
 
 > 审计对象：`wuliao00/PriceLens` 全仓（Android / Electron / 扩展）。
 > 本记录对应修复版本：**2.9.1（versionCode 29，2026-11-29）**。
@@ -57,10 +57,24 @@
 - SMZDM 的 Googlebot UA 伪装：长期应转用户辅助抓取（用户粘贴/分享链接），避免 ToS 与失效风险。
 - LAN 同步可加自签名 HTTPS；当前内网 + 随机 token + 每次轮换已把抓包窗口压到单次会话。
 
-## 4. 本版验证方式（可复跑）
+## 4. 本版验证记录（2026-11-29）
 
-- Android：`./gradlew test`、`./gradlew ktlintCheck`、`:app:assembleDebug`（CI 全绿）；
-  新增三组纯函数单测覆盖调用方校验/域名白名单/同款附加闸。
-- 桌面：`cd desktop && node _unit_check.js`（84 项）、`npm run lint`（46 个 JS 文件）。
-- Pages：推 main 后 `docs-deploy` 部署，访问 `https://wuliao00.github.io/PriceLens/` 应返回 200 与落地页。
-- 发布：推 `v2.9.1` tag 触发 CI 签名构建 + Release（正文自动带 APK sha256/size）。
+- **CI**：开发分支（`develop`）单元测试 / 找券流水线门禁 / ktlint / Debug 构建全绿；
+  主分支（含 `update.json` 校验与 Pages 部署）全绿；`v2.9.1` tag 触发的签名构建 + Create Release 成功。
+- **产物**：`PriceLens-2.9.1.apk` 3,689,348 B，sha256
+  `aa7c76fa5ff2e2d4dc711ddf0c7ecb93e3f7d78b1e2cad8751e2a80e1de04991`；GitHub Release 资产摘要、
+  Gitee raw 下载、`update.json` 三处逐字节一致。
+- **签名**：`apksigner verify --print-certs` 与 `apksig` 独立校验均为 verified，
+  证书 `CN=wuliao00, OU=PriceLens`、SHA-256 `c759cbb8…05b5e0`（与 2.7.0–2.9.0 同一把）。
+- **真机**：vivo V2156A 从 2.9.0 覆盖安装 2.9.1（versionCode 27→29，
+  `firstInstallTime` 保持 2026-10-07，数据保留）。
+- **Pages**：`https://wuliao00.github.io/PriceLens/` 返回 200 并渲染落地页；截图资源
+  `verification-2.9.0/...` 也 200（页面按 Actions 产物根路径解析相对资源）。
+- **发布通道**：`v2.9.1` tag → CI 用正式 release keystore 签名 → Release 正文自动追加 APK sha256/size。
+
+## 5. 路线图执行建议（按性价比排序）
+
+1. 先接**官方联盟 API + 用户确认一次商品映射**（准确性根因），从京东/淘宝开始；无密钥时保持现有降级。
+2. 再做**远程清单签名**（update.json + rules manifest 一起），先定私钥托管方式，再改客户端与 CI。
+3. 最后处理 SMZDM UA 与 LAN HTTPS 这类"体验/合规"项；它们不影响当前主流程安全边界。
+
