@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PriceLens — 看穿价格，再下单</title>`n<!-- 与 docs/index.html 同步维护：GitHub Pages 若走 main 分支根目录，本文件是根落地页；若走 Actions 的 docs/ 产物，则用 docs/index.html。 -->
+<meta name="description" content="PriceLens 是开源的 Android / Windows 全网比价助手：信息源准确性、自动追价、价保助手，永久免费、本地优先。">
+<meta name="theme-color" content="#A16207">
+<style>
+  :root{
+    --paper:#F5F2EB; --paper-hi:#FCFAF4; --ink:#1D1A16; --ink2:#3A342C; --muted:#78716C;
+    --gold:#A16207; --gold-deep:#7C4A03; --gold-soft:#FBE7B8; --line:#DED6C6;
+    --radius:20px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--paper);color:var(--ink);
+    font-family:"Microsoft YaHei","PingFang SC","Noto Sans SC",system-ui,-apple-system,sans-serif;
+    -webkit-font-smoothing:antialiased;line-height:1.7}
+  a{color:var(--gold-deep);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+  header{border-bottom:1px solid var(--line);background:rgba(252,250,244,.9);backdrop-filter:blur(6px);
+    position:sticky;top:0;z-index:10}
+  .nav{display:flex;align-items:center;gap:18px;height:64px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;color:var(--ink)}
+  .brand svg{width:28px;height:28px}
+  .nav .spacer{flex:1}
+  .nav a{font-size:14px;color:var(--ink2)}
+  .nav a.gh{padding:7px 14px;border:1px solid var(--line);border-radius:999px;background:#fff}
+  .hero{display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center;padding:72px 0 58px}
+  .kicker{font-size:13px;letter-spacing:.16em;color:var(--gold);font-weight:700;margin:0 0 14px}
+  h1{font-size:54px;line-height:1.12;margin:0 0 18px;letter-spacing:-.02em}
+  h1 em{font-style:normal;color:var(--gold)}
+  .lead{font-size:18px;color:var(--ink2);margin:0 0 26px}
+  .cta{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:16px}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:13px 22px;border-radius:999px;
+    font-weight:700;font-size:15px;border:1px solid transparent;transition:transform .15s ease}
+  .btn:hover{transform:translateY(-1px);text-decoration:none}
+  .btn.primary{background:var(--gold);color:#FFF9EC;box-shadow:0 10px 24px rgba(161,98,7,.22)}
+  .btn.ghost{background:#fff;color:var(--gold-deep);border-color:var(--line)}
+  .hash{font-size:12px;color:var(--muted);word-break:break-all;font-family:ui-monospace,Consolas,monospace}
+  .hero-shot{display:flex;justify-content:center;gap:14px}
+  .hero-shot img{border-radius:26px;border:1px solid rgba(29,26,22,.12);
+    box-shadow:0 24px 60px rgba(29,26,22,.16);background:#fff}
+  .hero-shot .main{width:min(300px,70%)}
+  .hero-shot .side{width:min(190px,45%);margin-top:44px}
+  section{padding:34px 0}
+  h2{font-size:30px;margin:0 0 8px;letter-spacing:-.01em}
+  .sub{color:var(--muted);margin:0 0 26px}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .card{background:var(--paper-hi);border:1px solid var(--line);border-radius:var(--radius);padding:24px}
+  .card .icon{width:38px;height:38px;border-radius:12px;background:var(--gold-soft);display:flex;
+    align-items:center;justify-content:center;margin-bottom:14px;color:var(--gold-deep);font-weight:800}
+  .card h3{margin:0 0 6px;font-size:18px}
+  .card p{margin:0;color:var(--muted);font-size:14px}
+  .shots{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:start}
+  .shots figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:var(--radius);
+    padding:12px;box-shadow:0 14px 40px rgba(29,26,22,.08)}
+  .shots img{width:100%;display:block;border-radius:14px}
+  .shots figcaption{font-size:13px;color:var(--muted);padding:10px 6px 2px;text-align:center}
+  .wide{background:var(--ink);color:#F5F0E6;border-radius:28px;padding:44px;margin:26px 0}
+  .wide h2{color:#fff}
+  .wide .sub{color:rgba(245,240,230,.66)}
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:24px}
+  .step{border:1px solid rgba(251,191,36,.22);border-radius:16px;padding:18px;background:rgba(251,191,36,.06)}
+  .step b{display:block;color:#FBBF24;font-size:13px;letter-spacing:.08em;margin-bottom:6px}
+  .step span{font-size:14px;color:rgba(245,240,230,.82)}
+  .links{display:flex;flex-wrap:wrap;gap:14px;margin-top:8px}
+  .links a{padding:10px 18px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:14px}
+  footer{border-top:1px solid var(--line);padding:30px 0 46px;color:var(--muted);font-size:13px}
+  footer .row{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center}
+  footer .spacer{flex:1}
+  @media (max-width:880px){
+    .hero{grid-template-columns:1fr;padding:44px 0 30px;gap:30px}
+    h1{font-size:40px}
+    .grid,.shots{grid-template-columns:1fr 1fr}
+    .steps{grid-template-columns:1fr 1fr}
+    .wide{padding:28px}
+  }
+  @media (max-width:560px){
+    .grid,.shots,.steps{grid-template-columns:1fr}
+    h1{font-size:34px}
+    .hero-shot .side{display:none}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="./">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#A16207" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="10" cy="10" r="6.2"/><path d="M14.6 14.6 20 20"/><path d="M6.6 11.6 9 9l1.9 1.6L13.6 7.4"/>
+      </svg>
+      PriceLens
+    </a>
+    <div class="spacer"></div>
+    <a href="#features">功能</a>
+    <a href="#shots">界面</a>
+    <a href="#download">下载</a>
+    <a class="gh" href="https://github.com/wuliao00/PriceLens">GitHub</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <p class="kicker">ANDROID v2.9.1 · 永久免费 · 开源</p>
+      <h1>看穿价格，<br><em>再下单。</em></h1>
+      <p class="lead">把「比价」从猜价格，变成看得见出处的判断：每个价格都带来源、口径、数据年龄与置信度；
+        自动搜同款、到价才提醒；买完还替你盯价保。数据不出本机。</p>
+      <div class="cta">
+        <a class="btn primary" href="https://gitee.com/wuliao11541/PriceLens/raw/dist/PriceLens-2.9.1.apk">⬇ 下载 Android APK（Gitee 直链）</a>
+        <a class="btn ghost" href="https://github.com/wuliao00/PriceLens/releases/tag/v2.9.1">GitHub Release</a>
+      </div>
+      <p class="hash">3,689,348 B · sha256 aa7c76fa5ff2e2d4dc711ddf0c7ecb93e3f7d78b1e2cad8751e2a80e1de04991</p>
+    </div>
+    <div class="hero-shot">
+      <img class="main" src="docs/verification-2.9.0/round2/00-overview.png" alt="PriceLens 2.9.0 概览页（熔金行情）" loading="eager">
+      <img class="side" src="docs/verification-2.9.0/round1/23-protection-screen.png" alt="PriceLens 价保助手" loading="lazy">
+    </div>
+  </section>
+
+  <section id="features">
+    <h2>比价工具最该回答的三件事</h2>
+    <p class="sub">这个价能不能买 / 现在是不是时候 / 买完被套了怎么办。</p>
+    <div class="grid">
+      <div class="card">
+        <div class="icon">01</div>
+        <h3>信息源准确性</h3>
+        <p>每个价格都标明来源、口径（页面价 / 券后价 / 到手价）、数据年龄与置信度；证据一键展开，可疑就降权，不装懂。</p>
+      </div>
+      <div class="card">
+        <div class="icon">02</div>
+        <h3>自动追价</h3>
+        <p>按频率自动搜同款，到价才提醒；运行历史写明目标、查到价、命中、失败源，关掉开关就停，纯本机。</p>
+      </div>
+      <div class="card">
+        <div class="icon">03</div>
+        <h3>价保助手</h3>
+        <p>买完继续盯：按平台规则算价保窗口与截止日，能申请就提醒；金额是名义差额，以平台规则为准。</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="shots">
+    <h2>真机界面</h2>
+    <p class="sub">vivo V2156A / Android 11 实机截图（2026-11-08，调试包）。完整证据链见
+      <a href="https://github.com/wuliao00/PriceLens/blob/main/docs/verification-2.9.0/README.md">真机验证记录</a>。</p>
+    <div class="shots">
+      <figure>
+        <img src="docs/verification-2.9.0/round2/10-search-accuracy.png" alt="搜索结果卡：¥5,999 候选价、中置信、单源数据、建议页面核价" loading="lazy">
+        <figcaption>来源 / 口径 / 置信度，一次摊开</figcaption>
+      </figure>
+      <figure>
+        <img src="docs/verification-2.9.0/round2/30-autotrack-history.png" alt="自动追价运行历史" loading="lazy">
+        <figcaption>自动追价：跑了哪几轮、失败在哪个源</figcaption>
+      </figure>
+      <figure>
+        <img src="docs/verification-2.9.0/round1/23-protection-screen.png" alt="价保助手：价保概览与录入购买" loading="lazy">
+        <figcaption>价保助手：买完也能把差价要回来</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="wide">
+    <h2>没有账号，没有云</h2>
+    <p class="sub">纯本机运行，盯价数据只存在你的设备上；仓库 MIT 开源，可自行构建。</p>
+    <div class="steps">
+      <div class="step"><b>01</b><span>粘贴链接或搜商品</span></div>
+      <div class="step"><b>02</b><span>看历史价与来源证据</span></div>
+      <div class="step"><b>03</b><span>设目标价，自动追价</span></div>
+      <div class="step"><b>04</b><span>买后盯价保，差价要回来</span></div>
+    </div>
+  </section>
+
+  <section id="download">
+    <h2>下载</h2>
+    <p class="sub">Android 正式包同一把 release 密钥签名（2.9.1 可直接覆盖 2.7.0–2.9.0，数据不丢）。</p>
+    <div class="links">
+      <a href="https://gitee.com/wuliao11541/PriceLens/raw/dist/PriceLens-2.9.1.apk">Android APK · Gitee 国内直链</a>
+      <a href="https://github.com/wuliao00/PriceLens/releases/tag/v2.9.1">Android APK · GitHub Release</a>
+      <a href="https://github.com/wuliao00/PriceLens/releases/download/v2.9.0/PriceLens-2.9.0-promo-1080p.mp4">2.9.0 宣传片（1080p）</a>
+      <a href="https://github.com/wuliao00/PriceLens">源码 · GitHub</a>
+      <a href="https://gitee.com/wuliao11541/PriceLens">源码 · Gitee 镜像</a>
+    </div>
+    <p class="sub" style="margin-top:22px">
+      Windows 桌面端（v2.7.0）与浏览器扩展见
+      <a href="https://github.com/wuliao00/PriceLens/releases">Releases</a>；
+      更新清单：<a href="https://gitee.com/wuliao11541/PriceLens/raw/main/update.json">Gitee update.json</a>。
+    </p>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap row">
+    <span>© 2026 PriceLens · 作者 莫 · MIT License</span>
+    <span class="spacer"></span>
+    <a href="https://github.com/wuliao00/PriceLens">GitHub</a>
+    <a href="https://gitee.com/wuliao11541/PriceLens">Gitee</a>
+    <a href="https://github.com/wuliao00/PriceLens/blob/main/PRIVACY.md">隐私</a>
+    <a href="https://github.com/wuliao00/PriceLens/blob/main/CHANGELOG.md">更新日志</a>
+  </div>
+</footer>
+</body>
+</html>
