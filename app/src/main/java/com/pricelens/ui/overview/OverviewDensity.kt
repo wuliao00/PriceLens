@@ -26,6 +26,7 @@ import com.pricelens.ui.components.PriceCard
 import com.pricelens.ui.components.SectionHeader
 import com.pricelens.ui.layout.CompactTileRow
 import com.pricelens.ui.layout.QuoteGroup
+import com.pricelens.ui.layout.QuoteKind
 import com.pricelens.ui.layout.QuoteState
 import com.pricelens.ui.layout.SourceQuote
 import com.pricelens.ui.price.PriceChartCanvas
@@ -74,6 +75,10 @@ fun CompactQuoteList(groups: List<QuoteGroup>, modifier: Modifier = Modifier) {
 private fun QuoteRow(quote: SourceQuote) {
     val scheme = MaterialTheme.colorScheme
     val diagnostic = quote.state != QuoteState.PRICED || quote.priceText == null
+    // 2026-12 UI/口径优化：什么值得买的「爆料价」是社区爆料原值（发布时引流价），不是同款现价，
+    // 准确性引擎也不拿它参与判定。此前它与「商品现价」同样显示金色价格 + 绿色「正常」徽标，
+    // 容易让用户把 ¥2,898 当成可买价——现在价格降为次要色，徽标改中性「参考」，与有价即报的源区分开。
+    val referenceOnly = quote.kind == QuoteKind.POST && quote.state == QuoteState.PRICED && quote.priceText != null
     CompactTileRow {
         // ① 源名：预算已由 SourceQuotes 收敛到 6 个汉字，这里的 maxLines 只是兜底
         Text(
@@ -87,7 +92,7 @@ private fun QuoteRow(quote: SourceQuote) {
         Text(
             quote.priceText ?: stringResource(R.string.layout_quote_no_price),
             style = PriceType.PriceRowCompact,
-            color = if (diagnostic) scheme.onSurfaceVariant else scheme.primary,
+            color = if (diagnostic || referenceOnly) scheme.onSurfaceVariant else scheme.primary,
             maxLines = 1
         )
         // ③ 时间戳（没有就退到"出处 / N 条"；两者都没有就让 weight 把徽标顶到行尾）
@@ -105,8 +110,12 @@ private fun QuoteRow(quote: SourceQuote) {
                 modifier = Modifier.weight(1f)
             )
         }
-        // ④ 状态徽标：够着没够着、反爬还是失败，一句话说清
-        PriceBadge(quoteStateText(quote.state), quoteStateTone(quote.state))
+        // ④ 状态徽标：够着没够着、反爬还是失败，一句话说清；
+        //    有价的「爆料价」只标中性的「参考」（社区爆料原值，不参与现价判定），不冒用绿色「正常」
+        PriceBadge(
+            if (referenceOnly) stringResource(R.string.rd_quote_post_badge) else quoteStateText(quote.state),
+            if (referenceOnly) BadgeTone.NEUTRAL else quoteStateTone(quote.state)
+        )
     }
 }
 

@@ -28,5 +28,5 @@
 
     <!-- 2026-11 大改造：还没搜过时首屏的品牌英雄区文案（仅 NOT_SEARCHED 态出现） -->
     <string name="overview_hero_title">看穿价格，再下单</string>
-    <string name="overview_hero_desc">历史价 · 优惠券 · 真实评测，一屏收齐</string>
+    <string name="overview_hero_desc">历史价 · 优惠券 · 真实评测</string>
 </resources>

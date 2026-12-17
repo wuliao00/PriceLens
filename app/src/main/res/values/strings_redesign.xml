@@ -101,6 +101,14 @@
     <string name="rd_autotrack_interval_option">%1$d 分钟</string>
     <string name="rd_autotrack_wifi_only">仅 WiFi 时运行</string>
     <string name="rd_autotrack_quiet_pause">夜间暂停</string>
+    <!-- 2026-12 UI 优化：盯价页把运行条件收进摘要行，默认折叠；摘要始终写明当前值 -->
+    <string name="rd_autotrack_conditions">运行设置</string>
+    <string name="rd_autotrack_conditions_summary">每 %1$d 分钟 · 仅 WiFi %2$s · 夜间暂停 %3$s</string>
+    <string name="rd_autotrack_conditions_expand">展开运行设置</string>
+    <string name="rd_autotrack_conditions_collapse">收起运行设置</string>
+    <string name="rd_short_on">开</string>
+    <string name="rd_short_off">关</string>
+    <string name="rd_quote_post_badge">参考</string>
     <string name="rd_autotrack_privacy">纯本机运行，不上传任何数据；通知只在本机生成</string>
     <string name="rd_autotrack_privacy_detail">自动追价只在本机按设定频率重新查询你已保存的盯价目标；目标、轮次历史与来源判断都只写在本机数据库，不上传任何服务器。关掉开关即停止排程，已经存下的目标与曲线不受影响。</string>
     <string name="rd_autotrack_history">运行历史</string>

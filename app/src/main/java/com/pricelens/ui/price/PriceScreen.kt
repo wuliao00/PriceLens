@@ -238,6 +238,8 @@ fun PriceScreen(
                 onIntervalSelected = onAutoTrackInterval,
                 onWifiOnlyChange = onAutoTrackWifiOnly,
                 onQuietPauseChange = onAutoTrackQuietPause,
+                // UI 优化：盯价页默认只显示「运行设置」摘要行，点开才露出频率/开关（自动化中心页仍全展开）
+                conditionsCollapsible = true,
                 modifier = Modifier.enterReveal(0, enterGuard, PriceEnterKeys.AutoTrack)
             )
 

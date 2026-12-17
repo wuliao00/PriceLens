@@ -16,7 +16,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.ConfirmationNumber
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.PriceCheck
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -25,6 +28,10 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -118,6 +125,12 @@ fun AutoTrackCenterCard(
     onQuietPauseChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     showConditions: Boolean = true,
+    /**
+     * 盯价页（信息密度优先）传 true：把「运行频率 / 仅 WiFi / 夜间暂停」收进一条可展开的摘要行，
+     * 默认折叠（摘要里仍写明当前值），点一下展开。自动化中心页保持 false → 所有控件平铺可见。
+     * 2026-12 UI 优化：卡片少占约 200dp，首屏可以直接看到「价保助手」入口。
+     */
+    conditionsCollapsible: Boolean = false,
     showOpenCenterButton: Boolean = true
 ) {
     if (state == null) {
@@ -131,6 +144,8 @@ fun AutoTrackCenterCard(
         )
         return
     }
+    // 仅「默认折叠」态需要；展开状态只在本次进入页面期间保留（离开再回来自动回到摘要）
+    var conditionsOpen by remember { mutableStateOf(false) }
     PriceCard(modifier = modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconTile(Icons.Filled.PriceCheck)
@@ -236,32 +251,27 @@ fun AutoTrackCenterCard(
             )
         }
         if (showConditions) {
-            Spacer(Modifier.height(Dims.SpacingS))
-            Text(
-                stringResource(R.string.rd_autotrack_interval),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(Dims.SpacingXS)) {
-                AutoTrackIntervals.forEach { minutes ->
-                    PillChoice(
-                        label = stringResource(R.string.rd_autotrack_interval_option, minutes),
-                        selected = state.intervalMinutes == minutes,
-                        onClick = { onIntervalSelected(minutes) }
-                    )
-                }
+            if (conditionsCollapsible) {
+                Spacer(Modifier.height(Dims.SpacingS))
+                ConditionsDisclosure(
+                    open = conditionsOpen,
+                    summary = stringResource(
+                        R.string.rd_autotrack_conditions_summary,
+                        state.intervalMinutes,
+                        stringResource(if (state.wifiOnly) R.string.rd_short_on else R.string.rd_short_off),
+                        stringResource(if (state.quietPause) R.string.rd_short_on else R.string.rd_short_off)
+                    ),
+                    onToggle = { conditionsOpen = !conditionsOpen }
+                )
             }
-            Spacer(Modifier.height(Dims.SpacingXS))
-            SwitchRow(
-                label = stringResource(R.string.rd_autotrack_wifi_only),
-                checked = state.wifiOnly,
-                onCheckedChange = onWifiOnlyChange
-            )
-            SwitchRow(
-                label = stringResource(R.string.rd_autotrack_quiet_pause),
-                checked = state.quietPause,
-                onCheckedChange = onQuietPauseChange
-            )
+            if (!conditionsCollapsible || conditionsOpen) {
+                AutoTrackConditionControls(
+                    state = state,
+                    onIntervalSelected = onIntervalSelected,
+                    onWifiOnlyChange = onWifiOnlyChange,
+                    onQuietPauseChange = onQuietPauseChange
+                )
+            }
         }
         Spacer(Modifier.height(Dims.SpacingXS))
         Text(
@@ -270,6 +280,95 @@ fun AutoTrackCenterCard(
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
+}
+
+/**
+ * 折叠态的摘要行：一行说清当前三个运行条件（每 N 分钟 · 仅 WiFi 开/关 · 夜间暂停 开/关），
+ * 点击整行（含最小 48dp 触控高度）展开/收起下方 [AutoTrackConditionControls]。
+ * 摘要即使折叠也始终显示当前值——折叠的是控件，不是信息。
+ */
+@Composable
+private fun ConditionsDisclosure(open: Boolean, summary: String, onToggle: () -> Unit) {
+    Surface(
+        onClick = onToggle,
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Row(
+            modifier = Modifier
+                .padding(horizontal = Dims.SpacingM, vertical = Dims.SpacingS)
+                .heightIn(min = Dims.TouchMin - Dims.SpacingS * 2),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                Icons.Filled.Tune,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(Dims.SpacingL)
+            )
+            Spacer(Modifier.width(Dims.SpacingS))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    stringResource(R.string.rd_autotrack_conditions),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    summary,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            Icon(
+                if (open) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+                contentDescription = stringResource(
+                    if (open) R.string.rd_autotrack_conditions_collapse else R.string.rd_autotrack_conditions_expand
+                ),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(Dims.SpacingXL)
+            )
+        }
+    }
+}
+
+/** 运行条件控件本体（频率胶囊 + 仅 WiFi / 夜间暂停开关）：展开态与自动化中心页共用。 */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun AutoTrackConditionControls(
+    state: AutoTrackCardState,
+    onIntervalSelected: (Int) -> Unit,
+    onWifiOnlyChange: (Boolean) -> Unit,
+    onQuietPauseChange: (Boolean) -> Unit
+) {
+    Spacer(Modifier.height(Dims.SpacingS))
+    Text(
+        stringResource(R.string.rd_autotrack_interval),
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(Dims.SpacingXS)) {
+        AutoTrackIntervals.forEach { minutes ->
+            PillChoice(
+                label = stringResource(R.string.rd_autotrack_interval_option, minutes),
+                selected = state.intervalMinutes == minutes,
+                onClick = { onIntervalSelected(minutes) }
+            )
+        }
+    }
+    Spacer(Modifier.height(Dims.SpacingXS))
+    SwitchRow(
+        label = stringResource(R.string.rd_autotrack_wifi_only),
+        checked = state.wifiOnly,
+        onCheckedChange = onWifiOnlyChange
+    )
+    SwitchRow(
+        label = stringResource(R.string.rd_autotrack_quiet_pause),
+        checked = state.quietPause,
+        onCheckedChange = onQuietPauseChange
+    )
 }
 
 /**
