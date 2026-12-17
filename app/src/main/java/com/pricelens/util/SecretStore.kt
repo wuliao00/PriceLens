@@ -20,6 +20,11 @@ object SecretKeys {
     const val WEBDAV_URL = "webdav_url"
     const val WEBDAV_USER = "webdav_user"
     const val WEBDAV_PASSWORD = "webdav_password"
+
+    // 2026-12 官方数据源：京东联盟 appkey / secretkey / 推广位 PID（仅本机加密保存，不进备份/日志）
+    const val JD_UNION_APP_KEY = "jd_union_app_key"
+    const val JD_UNION_APP_SECRET = "jd_union_app_secret"
+    const val JD_UNION_PID = "jd_union_pid"
 }
 
 /**

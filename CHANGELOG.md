@@ -5,6 +5,31 @@
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## [2.9.3] - 2026-12-17
+
+> 官方数据源接入（第一阶段）：设置页新增「官方数据源（京东联盟）」——本机加密保存 appkey / secretkey / 推广位 PID，
+> 用已实测可用的官方基础接口 `jd.union.open.goods.jingfen.query` 拉「京东官方精选 · 实时热销榜」，展示官方返回的
+> 商品名 / 推广参考价 / 券面额 / 佣金率。Android `versionCode 31 / versionName 2.9.3`；与 2.9.2 同一把 release 密钥。
+
+### 新增
+
+- **京东联盟官方 API 客户端**（`JdUnionOfficialApi`）：MD5 官方签名（参数升序拼接，secret 前后包裹）；走
+  `https://api.jd.com/routerjson` 的 `jd.union.open.goods.jingfen.query`，解析 `queryResult.data[]` 的
+  `priceInfo` / `couponInfo.couponList` / `commissionInfo.commissionShare` / `imageInfo`；业务 code≠200 抛出含 code 与
+  message 的 `JdUnionApiException`，界面直接显示失败原因（不打印密钥）。
+- **设置页「官方数据源（京东联盟）」**：AppKey / AppSecret（默认掩码，可显示）/ 推广位 PID（可选）输入；保存走
+  `SecretStore`（AndroidKeyStore AES-256-GCM，仅本机、不进备份）；「测试并拉取京东精选」按钮在 IO 线程请求并展示
+  实时热销榜（eliteId=22）前 6 条；错误、加载、空结果都有独立文案。
+- 新增常量 `SecretKeys.JD_UNION_APP_KEY / JD_UNION_APP_SECRET / JD_UNION_PID`。
+- 新增 JVM 单测 `JdUnionOfficialApiTest`：签名确定性、官方响应包装解析、券/佣金/图片字段、缺价条目跳过、业务错误抛出。
+
+### 尚未接入（资质在审）
+
+- 京东关键词商品查询接口 `jd.union.open.goods.query` 已提交权限申请（groupApply，待审批）；审批前只用已开通的精选/热销榜基础接口。
+- 拼多多：开发者资质已通过、应用「PriceLens 比价助手」已上线并绑定多多进宝；client_secret 需短信校验后由用户填写，未写入本版。
+- 淘宝联盟：开发者入驻与类目资质已通过；App 媒体备案已提交（预计 1–7 个工作日审核），备案通过后再创建应用拿 appkey。
+- 因此本版仅京东官方源可实际请求；PDD / 淘宝凭证输入与适配留待拿到 secret / appkey 后接入，不放假输入框。
+
 ## [2.9.2] - 2026-12-17
 
 > UI 细节打磨（不改数据与安全语义；与 2.9.1 同一把 release 密钥，可直接覆盖升级）。

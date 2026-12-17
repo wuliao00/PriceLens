@@ -99,6 +99,10 @@ fun SettingsScreen(
                 PermissionSection(onOpenKeepAlive = onOpenKeepAlive)
                 CredentialsSection(settings)
             }
+            // 2026-12 官方数据源：京东联盟（基础接口已实测；PDD/淘宝待各自的资质审核后再接）
+            SettingsBand(stringResource(R.string.rd_settings_group_official)) {
+                OfficialSourcesSection()
+            }
             SettingsBand(stringResource(R.string.layout_settings_group_notify)) {
                 NotifySection(settings)
             }

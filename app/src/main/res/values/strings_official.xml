@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 2026-12：官方数据源（京东联盟）。文案只陈述已实测的接口能力，不夸大。 -->
+    <string name="rd_settings_group_official">官方数据源（京东联盟）</string>
+    <string name="rd_official_jd_intro">用京东联盟开放平台给本应用签发的 appkey / secretkey 调官方接口，取「联盟精选」频道商品（实时热销榜、数码家电、超市等）。纯本机请求；密钥只加密存在本机，不上传、不进备份、不写日志。精选价/券是联盟推广口径，仅供参考。</string>
+    <string name="rd_official_jd_appkey">AppKey</string>
+    <string name="rd_official_jd_secret">AppSecret</string>
+    <string name="rd_official_jd_pid">推广位 PID（可选）</string>
+    <string name="rd_official_jd_pid_hint">形如 2038926359_4111893855_3112396449；带上后返回的转链/推广归因属本媒体</string>
+    <string name="rd_official_jd_save">保存</string>
+    <string name="rd_official_jd_test">测试并拉取京东精选</string>
+    <string name="rd_official_jd_saved">已保存（本机加密）</string>
+    <string name="rd_official_jd_missing">请先填写 AppKey 和 AppSecret</string>
+    <string name="rd_official_jd_loading">正在请求京东联盟官方接口…</string>
+    <string name="rd_official_jd_error">请求失败：%1$s</string>
+    <string name="rd_official_jd_result_title">京东官方精选 · 实时热销榜（官方 API）</string>
+    <string name="rd_official_jd_result_note">以下为联盟精选商品池返回的推广参考价（非商详实时到手价）；仅本机展示。</string>
+    <string name="rd_official_jd_empty">官方接口未返回商品</string>
+    <string name="rd_official_jd_promo">券</string>
+    <string name="rd_official_jd_commission">佣金 %1$s</string>
+    <string name="rd_official_jd_not_ready_jd">关键词商品查询接口（goods.query）需京东额外审批；本版先用已开通的精选/热销榜官方接口。</string>
+</resources>
