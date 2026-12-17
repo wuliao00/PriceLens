@@ -27,6 +27,7 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Terminal
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -303,7 +304,16 @@ private fun StatsRow(pinnedCount: Int, targetCount: Int, cache: CacheStats) {
 private fun HistoryChips(history: List<String>, onPick: (String) -> Unit) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(Dims.SpacingS)) {
         history.take(10).forEach { kw ->
-            AssistChip(onClick = { onPick(kw) }, label = { Text(kw, maxLines = 1) })
+            // 与概览页「最近搜索」同一套暖金 tonal 胶囊（见 OverviewScreen.RecentSearchSection）
+            AssistChip(
+                onClick = { onPick(kw) },
+                label = { Text(kw, maxLines = 1) },
+                colors = AssistChipDefaults.assistChipColors(
+                    containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
+                    labelColor = MaterialTheme.colorScheme.onPrimaryContainer
+                ),
+                border = null
+            )
         }
     }
 }

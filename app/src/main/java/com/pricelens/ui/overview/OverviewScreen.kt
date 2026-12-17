@@ -31,6 +31,7 @@ import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.OndemandVideo
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -371,7 +372,17 @@ private fun RecentSearchSection(keywords: List<String>, onPick: (String) -> Unit
         SectionHeader(stringResource(R.string.rd_recent_title))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(Dims.SpacingS)) {
             keywords.take(8).forEach { kw ->
-                AssistChip(onClick = { onPick(kw) }, label = { Text(kw, maxLines = 1) })
+                // 2026-12 UI 优化：最近搜索与「我的 · 搜索历史」统一成暖金 tonal 胶囊（无描边），
+                // 与整页「熔金行情」的选中/浅金底一致，不再用灰色描边 chip 抢主卡片的视觉重心。
+                AssistChip(
+                    onClick = { onPick(kw) },
+                    label = { Text(kw, maxLines = 1) },
+                    colors = AssistChipDefaults.assistChipColors(
+                        containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
+                        labelColor = MaterialTheme.colorScheme.onPrimaryContainer
+                    ),
+                    border = null
+                )
             }
         }
     }

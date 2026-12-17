@@ -318,7 +318,8 @@ private fun ConditionsDisclosure(open: Boolean, summary: String, onToggle: () ->
                     summary,
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
+                    // 大字号/窄屏允许折两行：摘要宁可多占一行，也不能把「夜间暂停 开/关」截掉
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
             }
