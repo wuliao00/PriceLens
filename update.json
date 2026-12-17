@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-17T13:24:55Z",
+  "generatedAt": "2026-12-17T15:28:34Z",
   "channel": "stable",
   "latest": {
-    "versionCode": 30,
-    "versionName": "2.9.2",
+    "versionCode": 31,
+    "versionName": "2.9.3",
     "releaseDate": "2026-12-17"
   },
   "minSupportedVersionCode": 14,
@@ -13,12 +13,12 @@
   "apkUrls": [
     {
       "label": "Gitee（国内直连）",
-      "url": "https://gitee.com/wuliao11541/PriceLens/raw/dist/PriceLens-2.9.2.apk",
+      "url": "https://gitee.com/wuliao11541/PriceLens/raw/dist/PriceLens-2.9.3.apk",
       "kind": "apk"
     },
     {
       "label": "GitHub Release",
-      "url": "https://github.com/wuliao00/PriceLens/releases/download/v2.9.2/PriceLens-2.9.2.apk",
+      "url": "https://github.com/wuliao00/PriceLens/releases/download/v2.9.3/PriceLens-2.9.3.apk",
       "kind": "apk"
     },
     {
@@ -28,17 +28,16 @@
     },
     {
       "label": "GitHub Release 页",
-      "url": "https://github.com/wuliao00/PriceLens/releases/tag/v2.9.2",
+      "url": "https://github.com/wuliao00/PriceLens/releases/tag/v2.9.3",
       "kind": "page"
     }
   ],
-  "sha256": "88e213cea634cfa32f8899024111e92263c26c373f2c700d138290a35ae34eac",
-  "sizeBytes": 3692248,
+  "sha256": "e95c3264435871ca380f4634a2f381aaa6bc8897f88e4be1c544b7a2098211a5",
+  "sizeBytes": 3716712,
   "notes": [
-    "2.9.2 UI 细节优化：盯价页自动追价卡把「运行频率 / 仅 WiFi / 夜间暂停」收进可展开的「运行设置」摘要行，默认折叠、当前值始终可见；自动化中心页仍全部平铺。可直接从 2.9.0 / 2.9.1 覆盖升级，数据不丢",
-    "概览「各源报价」：有价的爆料价改为中性「参考」徽标 + 次要色价格（什么值得买社区爆料原值，不参与现价/准确性判定）；商品现价、到手价等口径的展示不变",
-    "概览「最近搜索」与我的「搜索历史」统一为暖金 tonal 胶囊；概览首屏金卡副标题收敛为「历史价 · 优惠券 · 真实评测」",
-    "签名与 2.7.0–2.9.1 同一把 release 密钥（证书 SHA-256 c759cbb8…05b5e0）；≤2.6.5 仍需卸载重装一次",
+    "2.9.3 官方数据源接入（第一阶段）：设置页新增「官方数据源（京东联盟）」——本机加密保存 appkey/secretkey/PID，用京东联盟官方基础接口 jd.union.open.goods.jingfen.query 拉取「京东官方精选·实时热销榜」，展示官方返回的推广参考价、券面额与佣金率；与 2.9.2 同一把 release 密钥，可直接覆盖升级",
+    "官方精选价/券为联盟推广口径，不是商详实时到手价；仅本机请求，密钥加密保存、不进备份/日志",
+    "京东关键词商品查询接口 goods.query 已提交申请待审批；拼多多应用已上线待短信校验 client_secret；淘宝 App 媒体备案审核中（1–7 个工作日）；PDD/淘宝尚未接入本版 UI",
     "在线介绍页：https://wuliao00.github.io/PriceLens/"
   ],
   "cooldownHours": 24
