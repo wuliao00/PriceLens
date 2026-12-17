@@ -29,6 +29,22 @@
 - **未重拍真机截图**：本轮测试机（vivo V2156A）未连接，界面观感以编译 / 单测 / 代码审阅为准；
   真机截图与无障碍复查待设备接回后补（不把未拍摄的截图当作证据）。
 
+## 产物校验（2026-12-17 正式发布）
+
+- `PriceLens-2.9.2.apk` — 3,692,248 B
+  - sha256 `88e213cea634cfa32f8899024111e92263c26c373f2c700d138290a35ae34eac`
+  - `aapt2 dump badging`：`package: name='com.pricelens' versionCode='30' versionName='2.9.2'`
+  - 证书 DN `CN=wuliao00, OU=PriceLens, O=PriceLens, L=Internet, C=CN`
+  - 证书 SHA-256 `c759cbb8ca2bda75799d75336d615390ec5737d83cb588703bef09821205b5e0`
+    （与 2.7.0–2.9.1 同一把 release 密钥，可直接覆盖升级）
+  - `apksig` / `apksigner` 独立验签：verified（v2 签名方案）
+  - Gitee 免登录直链：`https://gitee.com/wuliao11541/PriceLens/raw/dist/PriceLens-2.9.2.apk`
+  - GitHub Release：`https://github.com/wuliao00/PriceLens/releases/download/v2.9.2/PriceLens-2.9.2.apk`
+- 构建链路：推 `v2.9.2` tag 触发 GitHub Actions（run 50061104029）：单元测试 → 找券门禁 → ktlint →
+  Debug 构建 → 用正式 release keystore 签名 `assembleRelease` → Create Release（正文自动追加 APK sha256/size）。
+- 开发分支 CI（run 50060005274，commit 4b626dd）：单元测试 / 找券门禁 / ktlint / Debug 构建全绿。
+- 本版**没有**真机安装/截图：测试机未连接，不做"已验证真机观感"的声明；等设备接回后补真机复核。
+
 ## 已知限制 / 未变项
 
 - 官方联盟 API（淘宝客 / 京东联盟 / 多多客）尚未接入：浏览器已登录并实名，但应用 / 推广位 / 权限包仍需创建，

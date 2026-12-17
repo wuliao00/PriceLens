@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-29T13:57:54Z",
+  "generatedAt": "2026-12-17T13:24:55Z",
   "channel": "stable",
   "latest": {
-    "versionCode": 29,
-    "versionName": "2.9.1",
-    "releaseDate": "2026-11-29"
+    "versionCode": 30,
+    "versionName": "2.9.2",
+    "releaseDate": "2026-12-17"
   },
   "minSupportedVersionCode": 14,
   "forceBelow": 13,
@@ -13,12 +13,12 @@
   "apkUrls": [
     {
       "label": "Gitee（国内直连）",
-      "url": "https://gitee.com/wuliao11541/PriceLens/raw/dist/PriceLens-2.9.1.apk",
+      "url": "https://gitee.com/wuliao11541/PriceLens/raw/dist/PriceLens-2.9.2.apk",
       "kind": "apk"
     },
     {
       "label": "GitHub Release",
-      "url": "https://github.com/wuliao00/PriceLens/releases/download/v2.9.1/PriceLens-2.9.1.apk",
+      "url": "https://github.com/wuliao00/PriceLens/releases/download/v2.9.2/PriceLens-2.9.2.apk",
       "kind": "apk"
     },
     {
@@ -28,18 +28,18 @@
     },
     {
       "label": "GitHub Release 页",
-      "url": "https://github.com/wuliao00/PriceLens/releases/tag/v2.9.1",
+      "url": "https://github.com/wuliao00/PriceLens/releases/tag/v2.9.2",
       "kind": "page"
     }
   ],
-  "sha256": "aa7c76fa5ff2e2d4dc711ddf0c7ecb93e3f7d78b1e2cad8751e2a80e1de04991",
-  "sizeBytes": 3689348,
+  "sha256": "88e213cea634cfa32f8899024111e92263c26c373f2c700d138290a35ae34eac",
+  "sizeBytes": 3692248,
   "notes": [
-    "2.9.1 安全与准确性补丁：修复 Shizuku UserService 调用方校验缺失（P0）、开机接收器导出、慢慢买历史页 WebView 域名锁；可从 2.9.0 直接覆盖升级，数据不丢",
-    "关键词同款候选增加附加闸（二手/官翻/多机型混卖/内存存储规格不一致），品类词表从 7 个扩到 49 个",
-    "桌面端：凭证明文落盘改为 safeStorage（DPAPI）加密；手机联动 token 每次启用/启动恢复轮换",
-    "新增 GitHub Pages 在线介绍页：https://wuliao00.github.io/PriceLens/",
-    "签名与 2.7.0–2.9.0 同一把 release 密钥（证书 SHA-256 c759cbb8…05b5e0）；≤2.6.5 仍需卸载重装一次"
+    "2.9.2 UI 细节优化：盯价页自动追价卡把「运行频率 / 仅 WiFi / 夜间暂停」收进可展开的「运行设置」摘要行，默认折叠、当前值始终可见；自动化中心页仍全部平铺。可直接从 2.9.0 / 2.9.1 覆盖升级，数据不丢",
+    "概览「各源报价」：有价的爆料价改为中性「参考」徽标 + 次要色价格（什么值得买社区爆料原值，不参与现价/准确性判定）；商品现价、到手价等口径的展示不变",
+    "概览「最近搜索」与我的「搜索历史」统一为暖金 tonal 胶囊；概览首屏金卡副标题收敛为「历史价 · 优惠券 · 真实评测」",
+    "签名与 2.7.0–2.9.1 同一把 release 密钥（证书 SHA-256 c759cbb8…05b5e0）；≤2.6.5 仍需卸载重装一次",
+    "在线介绍页：https://wuliao00.github.io/PriceLens/"
   ],
   "cooldownHours": 24
 }

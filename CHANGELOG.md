@@ -9,6 +9,9 @@
 
 > UI 细节打磨（不改数据与安全语义；与 2.9.1 同一把 release 密钥，可直接覆盖升级）。
 > Android `versionCode 30 / versionName 2.9.2`。
+> **正式包已发布**：3,692,248 B，`sha256 = 88e213cea634cfa32f8899024111e92263c26c373f2c700d138290a35ae34eac`；
+> 与 2.9.1 同一把 release 密钥（证书 `c759cbb8…05b5e0`），可直接覆盖升级。
+> 由 `v2.9.2` tag 触发 CI 签名构建（run 50061104029），已同步 update.json / Gitee dist / GitHub Release 附件 / Gitee 镜像。
 
 ### 界面优化
 
