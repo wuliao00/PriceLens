@@ -54,7 +54,7 @@ class JdUnionOfficialApiTest {
         assertEquals("测试商品 16GB+512GB", item.title)
         assertEquals("5999.00", item.priceText)
         assertEquals("券 ¥120.50", item.couponText)
-        assertEquals("2.5%", item.commissionRate)
+        assertEquals("2.50%", item.commissionRate)
         assertEquals("https://img.example/x.jpg", item.imageUrl)
     }
 
