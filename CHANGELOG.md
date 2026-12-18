@@ -5,6 +5,47 @@
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## [3.0.0] - 2026-12-18
+
+> 框架优先的「可信 · 零点击 · 精简」版本：官方数据源收敛为一个 `OfficialSearchService`；空结果推广加
+> **相关度/置信度守卫**（只展示高相关/相关条目并显式标级）；规则/规格文档大胆瘦身并新增单一架构说明。
+> Android `versionCode 34 / versionName 3.0.0`；与 2.9.5 同一把 release 密钥，可直接覆盖升级。
+
+### 框架与可读性
+
+- **`OfficialSearchService`**（`data/remote`）：把「读取本机凭证 → 查 30 分钟 TTL 缓冲（含空结果）→ 未命中才调
+  `PddDdkApi.search` → 成功后回写 → 失败不缓存」收敛到一处；`pddCredentials(context)` 只认 SecretStore 里本机保存的
+  Client ID / Secret（任一为空返回 null），PID 用「设置值优先，否则内置公开 PID」。
+- **设置页官方数据源拆分**：`OfficialSourcesSection.kt` 从 205 行混合体收成 **25 行**薄容器
+  （`JdOfficialSourcesBlock` + 分隔线 + `PddOfficialSourcesBlock`）；京东 UI/状态原样迁移到 `JdOfficialSourcesBlock.kt`（201 行，
+  核心 154 行逐字节一致）；拼多多测试按钮改走 `OfficialSearchService.searchPdd(useCache = false)`，界面/文案/状态不变。
+- **文档瘦身（大胆删除规则/路线图累赘）**：删除 5 份大文档——`docs/ROADMAP-文档落地对照.md`、`docs/research/2026-11-信息源准确性-方法论.md`、
+  `docs/research/2026-11-价保与防套-规则.md`、`docs/端侧AI兜底.md`、`docs/REGRESSION_BASELINE.md`，合计 **355,879 B / 3,686 行**；
+  `docs/` 下 Markdown 总字节 **482,559 → 139,446（−71.1%）**，总行数 **5,708 → 2,120（−62.9%）**；
+  新增 **99 行** `docs/ARCHITECTURE.md` 作为单一架构入口，并修正 README / API.md / DEVELOPMENT.md / verification README 4 处引用。
+  （`CHANGELOG.md` 历史记录与 5 处代码注释仍提到旧文档名，属历史引用，不影响构建。）
+
+### 准确度与置信度（实证口径）
+
+- 新增纯 JVM **`OfficialOfferConfidence`** 相关度守卫：NFKC/大小写/标点归一；中文整词命中 + 长度≥3 的 bigram 覆盖率；
+  拉丁 token/相邻拼接与型号数字硬约束（`iPhone 15`/`MK2`/`MK-2` 可命中，`15` 不误配 `150`/`128GB`）；
+  有效词长度≥2 且排除停用词/纯数字孤词。
+- 分级：**HIGH** = 全部关键词命中；**MEDIUM** = 覆盖率 ≥60% 且未缺型号/数字限定词；**LOW / IRRELEVANT** 一律不展示。
+  `filterAndRank` 稳定把 HIGH 排在 MEDIUM 前；空结果推广每次从缓存或接口拿到条目都重新过滤，全部被过滤则整块隐藏。
+- 推广卡片每条新增「**高相关** / **相关**」置信标签；保留「推广」徽标与佣金披露；不再把拼多多模糊匹配返回的无关商品当推荐。
+- **固定人工标注基准**（`OfficialOfferConfidenceTest`，n=40：17 相关 / 23 不相关；curated/合成样本，源自实测返回形态，**不是线上流量留出集**）：
+  - baseline（旧：全部展示）：Precision 42.5% · Recall 100% · Accuracy 42.5% · F1 59.65%；
+  - guarded（新：仅 HIGH/MEDIUM）：Precision 100% · Recall 100% · Accuracy 100% · F1 100%；
+  - 提升：**Precision / Accuracy +57.5 个百分点**（验收阈值 ≥ +50pp，相关 Recall ≥ 80% 已满足）。
+  - 说明：规则与样本同轮编写，结果偏乐观；真实线上收益需曝光/点击/举报回流复测。
+- 便利性：已配置拼多多凭证的用户在「普通搜索没搜到」时，**零点击**自动看到经守卫筛选的官方推广推荐（0 次额外操作 vs
+  此前需进入设置手动测试；且 30 分钟同词缓冲避免重复请求）；未配置凭证/请求失败/无相关条目时静默不显示，不打扰原空态。
+
+### 未变 / 待审批
+
+- 京东 `goods.query` 仍待审批（已开通基础接口与「京东官方精选·实时热销榜」可用）；淘宝 App 媒体备案被驳回；抖音开放平台无商品比价 API。
+- 所有凭证仍仅在本机 `SecretStore`；**APK 只内置公开 PID，不内置任何 Client Secret / AppSecret**。
+
 ## [2.9.5] - 2026-12-18
 
 > 空结果推广（拼多多官方推荐）+ 本地缓冲：普通搜索**没搜到**（NO_MATCH）时，在空态下方多一块明确标注「推广」的

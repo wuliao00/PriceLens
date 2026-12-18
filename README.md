@@ -202,9 +202,7 @@
 - **信息源准确性**：结果卡上的「高/中/低置信」徽标点开就是证据面板——每条来源的价格、口径
   （页面价/券后价/到手价/参考值）、数据年龄、是否陈旧、冲突项、各源可达状态。觉得哪条不对，
   点「这条不对」选类型，记录只写本机（`filesDir/accuracy_feedback.jsonl`），不上传。
-- 设计与依据见研究文档：
-  [信息源准确性方法论](docs/research/2026-11-信息源准确性-方法论.md) ·
-  [价保与防套规则](docs/research/2026-11-价保与防套-规则.md)。
+- 设计与代码落点见 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)。
 
 ---
 
@@ -623,8 +621,7 @@ A:
 | **隐私声明** | 数据收集/使用/存储说明 | [PRIVACY.md](PRIVACY.md) |
 | **API 文档** | 爬虫接口、缓存层、IPC 通信 | [docs/API.md](docs/API.md)  |
 | **开发指南** | 环境搭建、调试技巧、发布流程 | [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)  |
-| **准确性方法论**（v2.9.0） | 信息源不准确的成因、8+ 源实测矩阵、M1–M14 方法与 18 条规则 | [docs/research/2026-11-信息源准确性-方法论.md](docs/research/2026-11-信息源准确性-方法论.md) |
-| **价保与防套规则**（v2.9.0） | 各平台价保窗口/起算/例外/入口、算法与单测矩阵 | [docs/research/2026-11-价保与防套-规则.md](docs/research/2026-11-价保与防套-规则.md) |
+| **架构说明** | 模块划分、搜索流水线、准确性/置信度引擎、官方数据源与安全边界 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
 | **2.9.0 真机验证** | 设备/权限/演示数据/截图/DB/通知证据与问题修复表 | [docs/verification-2.9.0/README.md](docs/verification-2.9.0/README.md) |
 | **GitHub Wiki** | 社区维护的扩展文档 | [Wiki](https://github.com/wuliao00/PriceLens/wiki) |
 

@@ -43,4 +43,8 @@
     <string name="rd_promo_title">没搜到？看看拼多多官方推荐</string>
     <string name="rd_promo_disclosure">以下为多多进宝官方接口返回的推广商品（含本应用推广位，可能带来佣金）；团购价/券/佣金为联盟口径，仅供参考。</string>
     <string name="rd_promo_loading">正在为你找拼多多官方推荐…</string>
+
+    <!-- 2026-12：空结果推广的相关度标签（本机按关键词与标题规则计算，只放行高相关/相关条目）。 -->
+    <string name="rd_promo_conf_high">高相关</string>
+    <string name="rd_promo_conf_medium">相关</string>
 </resources>

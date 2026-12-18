@@ -24,21 +24,21 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import com.pricelens.R
-import com.pricelens.data.remote.PddDdkApi
+import com.pricelens.data.remote.OfficialSearchService
 import com.pricelens.data.remote.PddOfficialItem
 import com.pricelens.data.remote.PddPromoDefaults
 import com.pricelens.ui.theme.Dims
 import com.pricelens.util.SecretKeys
 import com.pricelens.util.SecretStore
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 /**
  * 设置页 · 官方数据源（拼多多多多进宝，2026-12 接入 / 2.9.4）。
  *
  * 凭证（Client ID / Client Secret / 已授权备案的 PID）只经 SecretStore 加密存本机；
- * 用官方 `pdd.ddk.goods.search` 拉关键词搜索结果，展示团购参考价、券、佣金率。
+ * 表单状态与保存仍由本块负责，实际搜索交给 [OfficialSearchService.searchPdd]：
+ * 先用 [OfficialSearchService.pddCredentials] 读回刚保存的凭证，再以 `useCache = false` 强制走官方
+ * `pdd.ddk.goods.search`（不读旧缓冲，但成功后回写共享缓冲），展示团购参考价、券、佣金率。
  * 实测注意：必须带 **已授权备案** 的 `pid`（参数名 pid），page_size 10–100；授权失败的 PID 会被官方拒绝（60001）。
  */
 @Composable
@@ -130,17 +130,18 @@ fun PddOfficialSourcesBlock() {
                         return@Button
                     }
                     save()
+                    val creds = OfficialSearchService.pddCredentials(context)
+                    if (creds == null) {
+                        error = context.getString(R.string.rd_official_pdd_missing)
+                        return@Button
+                    }
                     loading = true
                     error = null
                     hasResult = false
-                    val id = clientId.trim()
-                    val secret = clientSecret.trim()
-                    val position = pid.trim()
                     val kw = keyword.trim()
                     scope.launch {
-                        val result = withContext(Dispatchers.IO) {
-                            runCatching { PddDdkApi.search(kw, id, secret, position) }
-                        }
+                        // 手动测试不读旧缓冲（强制最新结果），成功后由服务回写共享缓冲
+                        val result = OfficialSearchService.searchPdd(creds, kw, useCache = false)
                         loading = false
                         result.onSuccess {
                             items = it
