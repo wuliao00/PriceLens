@@ -36,3 +36,11 @@
 - ktlint：新增/修改 `.kt` 文件通过。
 - 构建/单测/CI 与产物校验见发布时回填（本文件后续追加产物校验段）。
 - 真机：测试机已重新连接；待 CI 产出后安装 2.9.4 复核设置页两个官方源（京东官方精选 6 条 + 拼多多官方搜索「耳机」）。
+
+## 产物校验（2026-12-18 正式发布）
+
+- `PriceLens-2.9.4.apk` — 3,724,340 B
+  - sha256 `9f76aa82c5930acb700dc64eed35e56c6a2c0d798fb8a3fc7e58c67683838427`
+  - `aapt2 dump badging`：versionCode 32 / versionName 2.9.4
+  - 证书 `CN=wuliao00, OU=PriceLens`，SHA-256 `c759cbb8ca2bda75799d75336d615390ec5737d83cb588703bef09821205b5e0`（与 2.9.3 同一把）
+  - apksigner 独立验签通过
