@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- 2026-12：官方数据源（京东联盟）。文案只陈述已实测的接口能力，不夸大。 -->
-    <string name="rd_settings_group_official">官方数据源（京东联盟）</string>
+    <string name="rd_settings_group_official">官方数据源（京东联盟 / 拼多多）</string>
     <string name="rd_official_jd_intro">用京东联盟开放平台给本应用签发的 appkey / secretkey 调官方接口，取「联盟精选」频道商品（实时热销榜、数码家电、超市等）。纯本机请求；密钥只加密存在本机，不上传、不进备份、不写日志。精选价/券是联盟推广口径，仅供参考。</string>
     <string name="rd_official_jd_appkey">AppKey</string>
     <string name="rd_official_jd_secret">AppSecret</string>
@@ -19,4 +19,22 @@
     <string name="rd_official_jd_promo">券</string>
     <string name="rd_official_jd_commission">佣金 %1$s</string>
     <string name="rd_official_jd_not_ready_jd">关键词商品查询接口（goods.query）需京东额外审批；本版先用已开通的精选/热销榜官方接口。</string>
+
+    <!-- 2026-12：官方数据源（拼多多多多进宝），2.9.4 实测接入 -->
+    <string name="rd_official_pdd_intro">用拼多多开放平台多多客应用（Client ID / Client Secret）与已通过授权备案的推广位 PID，调官方多多进宝搜索接口 `pdd.ddk.goods.search`。纯本机请求；密钥/PID 只加密存本机，不进备份、不写日志。返回的团购价、券、佣金率是联盟推广口径（参考），不是 App 内结算价。</string>
+    <string name="rd_official_pdd_client_id">拼多多 Client ID</string>
+    <string name="rd_official_pdd_secret">Client Secret</string>
+    <string name="rd_official_pdd_pid">已授权备案的推广位 PID</string>
+    <string name="rd_official_pdd_pid_hint">形如 45030248_319535171；未授权备案的 PID 会被官方拒绝（60001）</string>
+    <string name="rd_official_pdd_keyword">搜索关键词</string>
+    <string name="rd_official_pdd_keyword_hint">默认「耳机」为实测有结果的示例词；部分词（如 iPhone）当前账号可能返回 0 条</string>
+    <string name="rd_official_pdd_missing">请先填写 Client ID、Client Secret 和已授权的 PID</string>
+    <string name="rd_official_pdd_keyword_missing">请填写搜索关键词</string>
+    <string name="rd_official_pdd_test">测试并拉取拼多多官方搜索</string>
+    <string name="rd_official_pdd_loading">正在请求拼多多开放平台官方接口…</string>
+    <string name="rd_official_pdd_result_title">拼多多官方搜索 · %1$s（官方 API）</string>
+    <string name="rd_official_pdd_result_note">以下为多多进宝接口返回的团购参考价 / 券 / 佣金率（联盟推广口径），非 App 内结算价；仅本机展示。</string>
+    <string name="rd_official_pdd_empty">官方接口未返回商品（该关键词当前账号下 total=0）；换一个词再试</string>
+    <string name="rd_official_pdd_sales">已拼 %1$s</string>
+    <string name="rd_official_pdd_not_ready">拼多多需授权备案的 PID（本账号已备案 45030248_319535171）；page_size 10–100，签名 MD5 大写。</string>
 </resources>

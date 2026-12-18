@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -197,5 +198,8 @@ fun OfficialSourcesSection() {
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
+        // 2026-12：同一分组下第二个官方源 —— 拼多多多多进宝（2.9.4）
+        HorizontalDivider(Modifier.padding(vertical = Dims.SpacingM))
+        PddOfficialSourcesBlock()
     }
 }

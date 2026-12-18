@@ -25,6 +25,11 @@ object SecretKeys {
     const val JD_UNION_APP_KEY = "jd_union_app_key"
     const val JD_UNION_APP_SECRET = "jd_union_app_secret"
     const val JD_UNION_PID = "jd_union_pid"
+
+    // 2026-12 官方数据源：拼多多多多进宝 client_id / client_secret / 已授权备案的推广位 PID
+    const val PDD_DDK_CLIENT_ID = "pdd_ddk_client_id"
+    const val PDD_DDK_CLIENT_SECRET = "pdd_ddk_client_secret"
+    const val PDD_DDK_PID = "pdd_ddk_pid"
 }
 
 /**

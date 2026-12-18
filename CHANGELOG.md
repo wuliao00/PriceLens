@@ -5,6 +5,41 @@
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## [2.9.4] - 2026-12-18
+
+> 官方数据源第二阶段：**拼多多多多进宝**接入。设置页「官方数据源（京东联盟 / 拼多多）」新增拼多多凭证区与官方搜索：
+> 用已通过授权备案的推广位 PID 调 `pdd.ddk.goods.search`（已实测可用）。Android `versionCode 32 / versionName 2.9.4`；
+> 与 2.9.3 同一把 release 密钥，可直接覆盖升级。
+
+### 新增
+
+- **`PddDdkApi` 官方客户端**
+  - 签名：`MD5(client_secret + 参数名升序的 k+v 拼接 + client_secret)` 转大写；
+  - `POST https://gw-api.pinduoduo.com/api/router`，`type=pdd.ddk.goods.search`，公共参数 `client_id/timestamp/data_type=JSON`，
+    业务参数 `keyword/page/page_size(10–100)/sort_type/pid`（**参数名必须是 pid**；带未备案的 `custom_parameters` 会 60001）；
+  - 解析 `goods_search_response.goods_list`：`min_group_price`/`coupon_discount` 分→元（去无意义尾零），
+    `promotion_rate` 千分比→百分比（30→3%），`goods_sign`、`goods_thumbnail_url`、`sales_tip`；`min_group_price≤0` 跳过；
+  - `error_response` 抛 `PddDdkApiException(code, "[sub_code] sub_msg")`，界面直接显示官方失败原因（不打印密钥）。
+- **设置页拼多多区块 `PddOfficialSourcesBlock`**：Client ID / Client Secret（默认掩码，可显示）/ 已授权 PID / 搜索关键词（默认「耳机」）；
+  「保存」走 `SecretStore`（新增 `PDD_DDK_CLIENT_ID / PDD_DDK_CLIENT_SECRET / PDD_DDK_PID` 三键，AES-256-GCM 仅本机、不进备份）；
+  「测试并拉取拼多多官方搜索」在 IO 线程请求，展示商品名 / 团购参考价 / 券 / 佣金率 / 已拼；加载中、错误、空结果均有独立文案。
+  分组标题改为「官方数据源（京东联盟 / 拼多多）」。
+- JVM 单测 `PddDdkApiTest`：签名固定向量与顺序无关、分→元（17800→178，1990→19.9）、千分比→%（30→3%，186→18.6%）、
+  `coupon_discount=0` 无券、缺价条目跳过、`error_response` 抛带 sub_code 的异常、空列表、`yuan` 去尾零。
+
+### 实测与审核状态（2026-12-18）
+
+- **拼多多**：开发者资质通过；多多客应用「PriceLens 比价助手」已上线（`client_id e621b65e…`）；已绑定多多进宝；
+  授权备案 PID **`45030248_319535171`**（媒体 `11428644564`「社交默认」，审核通过）；`pdd.ddk.member.authority.query` 返回 `bind=1`；
+  `goods.search` 关键词「耳机」返回 `total_count=1000`、首屏 6 条（含价格/券/佣金字段）。另两个 PID（`…319922675`、`…319535665`）`bind=0`，不使用。
+  关键词「手机 / iPhone / iPhone 15」当前该账号返回 `total_count=0`（接口正常，不代表 App 无数据）。
+- **京东**：关键词接口 `jd.union.open.goods.query` 的 groupApply 12-18 下午重新提交后状态为 **「待审批」**，API 仍 403 无权限；
+  已开通的 20 个基础接口不受影响（2.9.3 的「京东官方精选·实时热销榜」继续可用）。
+- **淘宝**：App 客户端媒体备案被驳回（具体原因待用户提供/复核），appkey 仍未拿到；本版未含淘宝。
+- **抖音开放平台**：已登录（个人身份、超级管理员）；移动应用/网站应用提示个人身份不支持创建，小程序可创建；
+  但抖音开放平台不提供商品比价/联盟价格 API（此类在抖店/精选联盟/百应，需企业或联盟准入），本版不接入。
+- 所有凭证仅保存在开发机仓库外 `E:\项目\_secrets\`，未进仓库、未打印到日志。
+
 ## [2.9.3] - 2026-12-17
 
 > 官方数据源接入（第一阶段）：设置页新增「官方数据源（京东联盟）」——本机加密保存 appkey / secretkey / 推广位 PID，
