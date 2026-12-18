@@ -100,7 +100,8 @@ class OfficialOfferConfidenceTest {
         mismatches.forEach { case ->
             val result = OfficialOfferConfidence.evaluate(case.keyword, case.title)
             println(
-                "  mismatch: expected relevant=${case.relevant} actual=${result.confidence} (${result.reason}) keyword=${case.keyword} title=${case.title}"
+                "  mismatch: expected relevant=${case.relevant} actual=${result.confidence} (${result.reason}) " +
+                    "keyword=${case.keyword} title=${case.title}"
             )
         }
 
