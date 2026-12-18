@@ -37,4 +37,10 @@
     <string name="rd_official_pdd_empty">官方接口未返回商品（该关键词当前账号下 total=0）；换一个词再试</string>
     <string name="rd_official_pdd_sales">已拼 %1$s</string>
     <string name="rd_official_pdd_not_ready">拼多多需授权备案的 PID（本账号已备案 45030248_319535171）；page_size 10–100，签名 MD5 大写。</string>
+
+    <!-- 2026-12：空结果推广（2.9.5）。广告必须明确标注；凭证不内置。 -->
+    <string name="rd_promo_badge">推广</string>
+    <string name="rd_promo_title">没搜到？看看拼多多官方推荐</string>
+    <string name="rd_promo_disclosure">以下为多多进宝官方接口返回的推广商品（含本应用推广位，可能带来佣金）；团购价/券/佣金为联盟口径，仅供参考。</string>
+    <string name="rd_promo_loading">正在为你找拼多多官方推荐…</string>
 </resources>

@@ -26,6 +26,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import com.pricelens.R
 import com.pricelens.data.remote.PddDdkApi
 import com.pricelens.data.remote.PddOfficialItem
+import com.pricelens.data.remote.PddPromoDefaults
 import com.pricelens.ui.theme.Dims
 import com.pricelens.util.SecretKeys
 import com.pricelens.util.SecretStore
@@ -46,7 +47,7 @@ fun PddOfficialSourcesBlock() {
     val scope = rememberCoroutineScope()
     var clientId by remember { mutableStateOf(SecretStore.getString(context, SecretKeys.PDD_DDK_CLIENT_ID).orEmpty()) }
     var clientSecret by remember { mutableStateOf(SecretStore.getString(context, SecretKeys.PDD_DDK_CLIENT_SECRET).orEmpty()) }
-    var pid by remember { mutableStateOf(SecretStore.getString(context, SecretKeys.PDD_DDK_PID).orEmpty()) }
+    var pid by remember { mutableStateOf(PddPromoDefaults.pidOrBuiltIn(SecretStore.getString(context, SecretKeys.PDD_DDK_PID))) }
     var keyword by remember { mutableStateOf("耳机") }
     var revealSecret by remember { mutableStateOf(false) }
     var saved by remember { mutableStateOf(false) }

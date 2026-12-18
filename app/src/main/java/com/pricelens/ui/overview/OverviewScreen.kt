@@ -246,6 +246,13 @@ fun OverviewScreen(
                         modifier = Modifier.enterReveal(1, enterGuard, OverviewEnterKeys.EmptyCause)
                     )
                 }
+                // 2026-12 空结果推广（2.9.5）：只在「搜过但没匹配上」时出现；明确标注「推广」，
+                // 用本机设置里的拼多多凭证 + 内置公开 PID 拉官方推荐，缓存 30 分钟；未配置/失败则不显示。
+                if (emptyCause == EmptyStateCause.NO_MATCH) {
+                    item(key = "pdd_promo") {
+                        PddPromoEmptyBlock(keyword = keyword)
+                    }
+                }
             }
 
             // 三条折叠引导降级为页尾次要入口（保留全部能力与原文案语义）
