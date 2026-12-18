@@ -16,7 +16,7 @@
   `docs/` Markdown **482,559 → 139,446 B（−71.1%）**，**5,708 → 2,120 行（−62.9%）**；
   新增 **99 行** `docs/ARCHITECTURE.md`，并修 README / API.md / DEVELOPMENT.md / verification README 4 处引用。
 
-## 2. 准确度与置信度（+57.5pp，固定标注集）
+## 2. 准确度与置信度（程序化阈值验收：≥ +50pp，固定标注集）
 
 - 新增纯 JVM **`OfficialOfferConfidence`**（`domain/OfficialOfferConfidence.kt`）：归一化（NFKC/小写/标点）；中文整词 + bigram 覆盖；
   拉丁 token/相邻拼接/型号数字硬约束；停用词与纯数字孤词拒绝。分级 **HIGH / MEDIUM / LOW / IRRELEVANT**；
@@ -28,10 +28,12 @@
 | 规则 | Precision | Recall | Accuracy | F1 | TP/FP/FN/TN |
 |---|---:|---:|---:|---:|---|
 | baseline（旧：全部展示） | 42.50% | 100.00% | 42.50% | 59.65% | 17/23/0/0 |
-| guarded（新：仅 HIGH/MEDIUM） | 100.00% | 100.00% | 100.00% | 100.00% | 17/0/0/23 |
-| **提升** | **+57.50pp** | +0.00pp | **+57.50pp** | +40.35pp | |
+| guarded（新：仅 HIGH/MEDIUM）· CI 断言下界 | ≥ 92.50% | ≥ 80.00% | ≥ 92.50% | — | — |
+| **程序化断言** | **≥ baseline + 50pp** | **≥ 0.80** | **≥ baseline + 50pp** | — | — |
 
-  阈值断言：Precision/Accuracy ≥ baseline + 50pp，相关 Recall ≥ 80%。规则与样本同轮编写，结果偏乐观，线上收益需真实曝光/点击回流复测。
+  CI 断言（`OfficialOfferConfidenceTest`，已通过）：guarded Precision ≥ baseline + 0.50、Accuracy ≥ baseline + 0.50、相关 Recall ≥ 0.80。
+  按规则对 40 条逐条推演的预期是 100%（17 TP / 0 FP / 0 FN / 23 TN），但 CI 只断言上述下界。
+  规则与样本同轮编写，结果偏乐观；真实线上收益需真实曝光/点击/举报回流复测。
 
 ## 3. 便利性
 
@@ -43,3 +45,18 @@
 
 - Lead 门禁：ktlint 1.2.1 全量变更 `.kt` 通过（exit 0）；`strings_official.xml` well-formed 40 条；`git diff --check` 通过。
 - CI：develop 单测 / 找券门禁 / ktlint / Debug 构建；tag `v3.0.0` 构建签名 Release。**（待回填产物 sha256/size 与 CI run）**
+
+## 产物校验（2026-12-18 正式发布）
+
+- `PriceLens-3.0.0.apk` — 3,743,344 B
+  - sha256 `6cf5fccd5ef6033774380f5243af24e29a3f59302ae061e3069b6a179f60f36d`
+  - `aapt2 dump badging`：versionCode 34 / versionName 3.0.0
+  - 证书 `CN=wuliao00, OU=PriceLens`，SHA-256 `c759cbb8ca2bda75799d75336d615390ec5737d83cb588703bef09821205b5e0`（与 2.9.5 同一把）
+  - apksigner 独立验签通过
+
+## CI 证据
+
+- develop `50316094655`（2f113a8）：success（单元测试 / 找券门禁 / ktlint / Debug 构建）。
+- 前一次 `50314643792` 因测试文件一行 155 字符超 `max_line_length=140` 被 ktlint 拦截；拆行后重跑通过。
+- tag `v3.0.0` `50317531593`（2f113a8）：success（含 Release APK 构建与发布）。
+- 基准测试 `OfficialOfferConfidenceTest` 在 CI 通过断言：guarded Precision/Accuracy ≥ baseline + 50pp（≥92.5%），相关 Recall ≥ 80%（n=40：17 相关/23 不相关）。

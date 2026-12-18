@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-18T12:14:49Z",
+  "generatedAt": "2026-12-18T14:51:21Z",
   "channel": "stable",
   "latest": {
-    "versionCode": 32,
-    "versionName": "2.9.4",
+    "versionCode": 34,
+    "versionName": "3.0.0",
     "releaseDate": "2026-12-18"
   },
   "minSupportedVersionCode": 14,
@@ -13,12 +13,12 @@
   "apkUrls": [
     {
       "label": "Gitee（国内直连）",
-      "url": "https://gitee.com/wuliao11541/PriceLens/raw/dist/PriceLens-2.9.4.apk",
+      "url": "https://gitee.com/wuliao11541/PriceLens/raw/dist/PriceLens-3.0.0.apk",
       "kind": "apk"
     },
     {
       "label": "GitHub Release",
-      "url": "https://github.com/wuliao00/PriceLens/releases/download/v2.9.4/PriceLens-2.9.4.apk",
+      "url": "https://github.com/wuliao00/PriceLens/releases/download/v3.0.0/PriceLens-3.0.0.apk",
       "kind": "apk"
     },
     {
@@ -28,17 +28,17 @@
     },
     {
       "label": "GitHub Release 页",
-      "url": "https://github.com/wuliao00/PriceLens/releases/tag/v2.9.4",
+      "url": "https://github.com/wuliao00/PriceLens/releases/tag/v3.0.0",
       "kind": "page"
     }
   ],
-  "sha256": "9f76aa82c5930acb700dc64eed35e56c6a2c0d798fb8a3fc7e58c67683838427",
-  "sizeBytes": 3724340,
+  "sha256": "6cf5fccd5ef6033774380f5243af24e29a3f59302ae061e3069b6a179f60f36d",
+  "sizeBytes": 3743344,
   "notes": [
-    "2.9.4 官方数据源第二阶段：设置页「官方数据源（京东联盟 / 拼多多）」新增拼多多多多进宝凭证区（Client ID / Client Secret / 已授权 PID / 搜索关键词），用官方 pdd.ddk.goods.search 拉取商品并展示团购参考价、券、佣金率；与 2.9.3 同一把 release 密钥，可直接覆盖升级",
-    "拼多多凭证与 PID 仅本机加密保存（SecretStore，不进备份/日志）；价格/券/佣金为联盟推广参考口径，不是 App 内结算价；仅本机请求官方接口",
-    "实测：授权备案 PID 45030248_319535171（bind=1）；关键词「耳机」返回 total=1000/首屏 6 条；「手机 / iPhone / iPhone 15」当前账号返回 total=0",
-    "京东 goods.query 权限申请待审批（基础接口与 2.9.3 京东官方精选仍可用）；淘宝 App 媒体备案被驳回；抖音开放平台无商品比价 API，未接入",
+    "3.0.0 可信·零点击·精简版：官方数据源收敛为 OfficialSearchService（本机凭证→30 分钟缓冲→官方接口→成功回写，失败不缓存）",
+    "空结果拼多多推广新增相关度/置信度守卫：只展示高相关/相关的官方条目并显式标注（HIGH/MEDIUM），无关条目不展示；仍仅在本机已配置拼多多凭证时出现",
+    "规则/规格文档大胆瘦身：删除 5 份大文档（约 356 KB / 3686 行），docs Markdown 体积 -71%，新增 99 行 docs/ARCHITECTURE.md",
+    "设置页官方数据源拆分为京东/拼多多两个单一职责块；京东官方精选与拼多多官方搜索实测可用；拼多多凭证仅本机加密保存，APK 不内置任何密钥",
     "在线介绍页：https://wuliao00.github.io/PriceLens/"
   ],
   "cooldownHours": 24
