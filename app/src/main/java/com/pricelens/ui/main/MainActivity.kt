@@ -230,6 +230,9 @@ fun MainScreen(
     val tabShiftPx = with(LocalDensity.current) { 12.dp.roundToPx() }
 
     var tab by rememberSaveable { mutableStateOf(Tab.OVERVIEW) }
+    // 2026-12：两道声明闸门，各自独立存键 —— 使用范围声明是**准入**（没同意进不来），
+    // 免费声明只是"看一眼"（可关掉继续用）。老用户升级上来也得重新读一遍使用范围。
+    var showScope by remember { mutableStateOf(!settings.usageScopeAgreed) }
     var showDisclaimer by remember { mutableStateOf(!settings.disclaimerAgreed) }
     var showSettings by rememberSaveable { mutableStateOf(false) }
     var searchFocused by rememberSaveable { mutableStateOf(false) }
@@ -344,8 +347,22 @@ fun MainScreen(
         onDispose { clipboardLifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
-    // 阻断层严格互斥、顺序固定：免责声明 → 强制更新 → 新手引导。
+    // 阻断层严格互斥、顺序固定：使用范围声明 → 免责声明 → 强制更新 → 新手引导。
     // 同一时刻只存在一个阻断面，绝不叠两层（强制更新排在声明之后，避免用户还没看完声明就被锁）。
+    if (showScope) {
+        UsageScopeDialog(
+            onAgree = {
+                settings.setUsageScopeAgreed(true)
+                showScope = false
+            },
+            onRefuse = {
+                // 不同意就不许进应用：直接退到桌面（不写"已同意"，下次打开还要重新读）
+                (context as? android.app.Activity)?.finishAffinity()
+            }
+        )
+        return
+    }
+
     if (showDisclaimer) {
         DisclaimerDialog(
             onDismissRequest = { showDisclaimer = false },
@@ -642,12 +659,14 @@ fun MainScreen(
             onReportAccuracyIssue = { issue ->
                 searchViewModel.reportAccuracyIssue(issue.toEngineKind())
             },
-            // 「我买了 → 加入价保」：带着商品名/平台/现价进位保页预填
+            // 「我买了 → 加入价保」：带着商品名/平台/现价进价保页预填
             onAddToPriceProtection = { title, platform, price ->
                 protectionPrefill = ProtectionPrefill(title, platform, price)
                 showProduct = false
                 showPriceProtection = true
-            }
+            },
+            // 评测段「AI 恰饭鉴定」没配 Key 时的出口：回设置页配 Key（同一套全屏覆盖路由）
+            onOpenSettings = { showSettings = true }
         )
     }
 
@@ -676,6 +695,69 @@ fun MainScreen(
             initialPrice = protectionPrefill?.price
         )
     }
+}
+
+/**
+ * 使用范围声明（2026-12）：只供学校交流使用，不同意不得进入应用。
+ *
+ * 与 [DisclaimerDialog] 的三点区别（这也是它必须是独立组件、不能复用的原因）：
+ *  1. **不可绕过** —— `onDismissRequest` 空实现：点弹窗外面、按返回键都关不掉，
+ *     否则"不允许就不能进应用"这句话就是假的；
+ *  2. **两个按钮** ——「我已阅读并同意」才写标记并进应用，「不同意并退出」直接退到桌面，
+ *     且**不写已同意**，下次打开还得重新读一遍；
+ *  3. **读秒** —— 15 秒内同意按钮禁用，比免费声明（30s）短，因为条款更短、
+ *     但性质更重（准入），该读的还是要读。
+ */
+@Composable
+private fun UsageScopeDialog(onAgree: () -> Unit, onRefuse: () -> Unit) {
+    var countdown by remember { mutableStateOf(15) }
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        while (countdown > 0) {
+            delay(1_000)
+            countdown--
+        }
+    }
+
+    AlertDialog(
+        // 闸门：空实现 —— 这一句就是"不允许就不能进应用"的技术落点
+        onDismissRequest = { },
+        title = { Text(stringResource(R.string.scope_title)) },
+        text = {
+            Column(
+                modifier = Modifier
+                    .heightIn(max = 360.dp)
+                    .verticalScroll(rememberScrollState())
+            ) {
+                Text(
+                    stringResource(R.string.scope_body),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = onAgree,
+                enabled = countdown == 0
+            ) {
+                Text(
+                    if (countdown > 0) {
+                        stringResource(
+                            R.string.scope_ok_countdown,
+                            stringResource(R.string.scope_agree),
+                            countdown
+                        )
+                    } else {
+                        stringResource(R.string.scope_agree)
+                    }
+                )
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onRefuse) {
+                Text(stringResource(R.string.scope_refuse))
+            }
+        }
+    )
 }
 
 /**

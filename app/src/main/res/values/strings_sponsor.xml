@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ========== 首启「使用范围声明」（2026-12：只供学校交流使用，不同意不得进入应用） ========== -->
+    <string name="scope_title">使用范围声明</string>
+    <string name="scope_body">本软件（PriceLens 比价助手）仅限学校内部学习与技术交流使用。\n\n1. 本软件为开源学习项目，仅供学校课堂教学、课题研究与技术交流演示使用；未经作者书面许可，禁止用于商业销售、付费服务、流量变现或任何形式的盈利性分发。\n\n2. 任何人以付费下载、付费解锁、VIP 会员、代装服务等名义向您收费，均属侵权与欺诈，请勿上当。\n\n3. 「AI 恰饭鉴定」等功能的结论由大模型自动生成，仅供交叉验证参考，不构成对任何 UP 主或品牌的指控，请勿用于人身攻击或商业纠纷。\n\n4. 您的数据仅保存在本机；启用 AI 鉴定时，视频字幕只会发送给您自行配置的大模型服务商官方接口，不经过任何第三方服务器。\n\n5. 继续使用即表示您已阅读并同意以上条款；如不同意，请点「不同意并退出」。</string>
+    <string name="scope_agree">我已阅读并同意</string>
+    <string name="scope_refuse">不同意并退出</string>
+    <!-- 倒计时期间同意按钮文案：%1$s=同意文案，%2$d=剩余秒数（与免费声明一致的读秒节奏） -->
+    <string name="scope_ok_countdown">%1$s（%2$d）</string>
+    <!-- 设置页里重看这份声明 -->
+    <string name="settings_scope_entry">使用范围声明</string>
+    <string name="settings_scope_entry_desc">仅限学校学习与技术交流使用</string>
+
+    <!-- ========== B站评测「恰饭鉴定」（移植自开源项目「诚实豆沙包」的判案思路） ========== -->
+    <string name="sponsor_chip_none">AI 鉴定</string>
+    <string name="sponsor_chip_grade">情商 %1$s</string>
+    <string name="sponsor_sheet_title">恰饭成分鉴定</string>
+    <string name="sponsor_sheet_video">%1$s · %2$s</string>
+    <string name="sponsor_action_analyze">开始鉴定（抓字幕 + AI 判案）</string>
+    <string name="sponsor_action_reanalyze">重新鉴定</string>
+    <string name="sponsor_state_collecting">正在抓取视频信息与字幕…</string>
+    <string name="sponsor_state_analyzing">AI 正在判案，约 20 秒…</string>
+    <string name="sponsor_state_failed">鉴定失败：%1$s</string>
+    <string name="sponsor_no_key">尚未配置大模型 API Key，只能用词库标记。去「设置 · AI 恰饭鉴定」填一家服务商的 Key（推荐 DeepSeek，按量计费、单次成本极低）。</string>
+    <string name="sponsor_no_subtitle">这条视频没有可用字幕，判案只能依据简介与互动数据，结论可信度较低。</string>
+    <string name="sponsor_from_cache">这条视频的鉴定结果已缓存（%1$s），点「重新鉴定」可重跑。</string>
+    <string name="sponsor_grade_label">情商指数 %1$s</string>
+    <string name="sponsor_grade_suspect">恰饭嫌疑：有</string>
+    <string name="sponsor_grade_clean">恰饭嫌疑：无</string>
+    <string name="sponsor_evidence_title">证据（点击时间点可跳到视频对应位置）</string>
+    <string name="sponsor_signals_title">关键信号</string>
+    <string name="sponsor_reminder_title">给你的提醒</string>
+    <string name="sponsor_highlights_title">这条好在哪</string>
+    <string name="sponsor_tactics_title">UP 主的内心 OS</string>
+    <string name="sponsor_reasoning_title">为什么这么判</string>
+    <string name="sponsor_confidence">依据充分度：%1$s</string>
+    <string name="sponsor_confidence_high">充分</string>
+    <string name="sponsor_confidence_mid">一般</string>
+    <string name="sponsor_confidence_low">较弱</string>
+    <string name="sponsor_not_applicable">这不是一条评测视频（%1$s），没有可鉴定的恰饭成分。</string>
+    <string name="sponsor_footnote">结论由大模型自动生成，仅供交叉验证参考，不构成对任何 UP 主或品牌的指控。恰饭不是罪，藏着掖着才是。</string>
+    <string name="sponsor_grade_s">S · 恰饭浓度拉满</string>
+    <string name="sponsor_grade_a">A · 情商偏高</string>
+    <string name="sponsor_grade_b">B · 基本可信</string>
+    <string name="sponsor_grade_c">C · 清白</string>
+    <string name="sponsor_evidence_time">时间点</string>
+    <string name="sponsor_quote">%1$s</string>
+    <string name="sponsor_reading">%1$s</string>
+
+    <!-- ========== 设置 · AI 恰饭鉴定 ========== -->
+    <string name="sponsor_settings_title">AI 恰饭鉴定</string>
+    <string name="sponsor_settings_desc">在商品详情页的评测列表里，逐条视频抓字幕并交大模型判案，给出 S/A/B/C 四档情商指数。需要自备 API Key；Key 只存在本机加密存储里。</string>
+    <string name="sponsor_settings_provider">服务商</string>
+    <string name="sponsor_settings_model">模型</string>
+    <string name="sponsor_settings_base_url">接口地址</string>
+    <string name="sponsor_settings_key">API Key</string>
+    <string name="sponsor_settings_key_saved">已保存（%1$s…）</string>
+    <string name="sponsor_settings_key_empty">未配置</string>
+    <string name="sponsor_settings_test">测试连通</string>
+    <string name="sponsor_settings_testing">正在连通…</string>
+    <string name="sponsor_settings_test_ok">连通正常：%1$s</string>
+    <string name="sponsor_settings_test_fail">连通失败：%1$s</string>
+    <string name="sponsor_settings_base_rejected">接口地址不在该服务商官方域名白名单内（只允许 https + 官方域名）</string>
+    <string name="sponsor_settings_save">保存</string>
+    <string name="sponsor_settings_saved">已保存</string>
+    <string name="sponsor_settings_key_hint">sk-…</string>
+</resources>

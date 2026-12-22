@@ -116,6 +116,60 @@ class SettingsRepository @Inject constructor(
     }
 
     /**
+     * 使用范围声明（2026-12，只供学校交流使用）是否已同意。
+     *
+     * 与 [disclaimerAgreed] 的区别是**阻塞性质**：免费声明是"看一眼就过"，
+     * 这一份是准入闸门 —— 没同意就进不了应用（不同意直接退出），
+     * 且弹窗不可点外部/返回键绕过。两份声明各自独立存键：老用户升级上来
+     * 已经同意过免费声明，但这份新声明必须重新读一遍再点同意。
+     */
+    val usageScopeAgreed: Boolean
+        get() = prefs.getBoolean("usage_scope_agreed", false)
+
+    fun setUsageScopeAgreed(agreed: Boolean) {
+        prefs.edit().putBoolean("usage_scope_agreed", agreed).apply()
+    }
+
+    // ---------- 2026-12 AI 恰饭鉴定：大模型接入配置（移植自开源项目「诚实豆沙包」） ----------
+
+    /**
+     * 大模型服务商 id（见 [com.pricelens.data.remote.LlmProviders]）。
+     * 默认 deepseek：OpenAI 兼容 + 按量计费，单次鉴定成本极低。
+     */
+    val llmProvider: String
+        get() = prefs.getString("llm_provider", "deepseek").orEmpty()
+
+    fun setLlmProvider(provider: String) {
+        prefs.edit().putString("llm_provider", provider.trim()).apply()
+    }
+
+    /**
+     * 模型名。空串 = 用该服务商的默认模型（各家的模型名滚动很快，不写死在前端）。
+     */
+    val llmModel: String
+        get() = prefs.getString("llm_model", "").orEmpty()
+
+    fun setLlmModel(model: String) {
+        prefs.edit().putString("llm_model", model.trim()).apply()
+    }
+
+    /** 大模型 API Key（加密存储；空 = 未配置，鉴定按钮会引导去设置页） */
+    val llmApiKey: String
+        get() = SecretStore.getString(context, SecretKeys.LLM_API_KEY).orEmpty()
+
+    fun setLlmApiKey(value: String) {
+        SecretStore.putString(context, SecretKeys.LLM_API_KEY, value.trim())
+    }
+
+    /** 自定义接口地址（加密存储；空 = 该服务商默认地址，保存前后都过白名单校验） */
+    val llmBaseUrl: String
+        get() = SecretStore.getString(context, SecretKeys.LLM_BASE_URL).orEmpty()
+
+    fun setLlmBaseUrl(value: String) {
+        SecretStore.putString(context, SecretKeys.LLM_BASE_URL, value.trim())
+    }
+
+    /**
      * 星罗好货开放平台 apikey（可选：历史低价参考 + 盯价兜底）。
      *
      * 2026-10-02 起经 [SecretStore] 加密存取（KeyStore AES-GCM）；换机恢复后密钥不在时读回空串，
