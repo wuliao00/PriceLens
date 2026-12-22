@@ -5,6 +5,40 @@
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## [3.1.0] - 2026-12-22
+
+> 把「评测视频的商单识别」从词库标记升级成抓字幕 + 大模型判案（移植开源项目「诚实豆沙包」的判案逻辑）；
+> 新增「只供学校交流使用」的首启准入声明。
+> Android `versionCode 35 / versionName 3.1.0`；与 3.0.0 同一把 release 密钥，可直接覆盖升级。
+
+### 新增
+
+- **AI 恰饭鉴定**（评测段逐条视频）：`BiliApi.fetchVideoDetail` 抓判案材料
+  （简介 / 标签 / 字幕 / 同期撞车簇 / 互动数据）；`SponsorJudgePrompt` 移植判案哲学、四个思想实验、
+  判例锚点与语气铁律，附数据面「生死线」判定（弹幕率 < 0.1%、新视频豁免、工具形态豁免）；
+  `SponsorVerdict` 承接本地确定性纪律（B/C 档固定鼓励语、S/A 恒有嫌疑、C 档不给嘴替、A 档不许定罪词、
+  嘴替时间戳必须在字幕里真实存在）；7 天结论缓存；`SponsorVerdictSheet` 判词 / 证据时间点跳转 / 嘴替 /
+  依据充分度 / 免责脚注。
+- **多服务商接入层** `LlmProviders` + `LlmClient`：DeepSeek / Anthropic / Kimi / Gemini / Qwen 五家统一出口；
+  自定义 Base URL 只允许 https + 官方域名白名单（UI 与网络层各校验一次）；90s 读超时；
+  API Key 走 `SecretStore`（KeyStore AES-GCM）。
+- **设置页新增「AI 恰饭鉴定」**：服务商 / 模型 / 接口地址 / Key 脱敏 / 测试连通；评测列表卡片新增
+  档位胶囊（情商 S/A/B/C）与「AI 鉴定」入口。
+- **首启「使用范围声明」**：只供学校交流使用；15 秒读秒后才能同意；不可点外部或返回键绕过；
+  「不同意并退出」→ 退到桌面且不写已同意；老用户升级也要重读；设置页「关于」可随时重看。
+
+### 修复
+
+- `BiliApi` 字幕轨获取补上 wbi 签名版（免签名 `/x/player/v2` 只有残缺预览轨）。
+
+### 测试
+
+- 新增 `SponsorVerdictParserTest` / `LlmProvidersTest` / `SponsorJudgePromptTest` 共 27 例。
+
+### 文档
+
+- `PRIVACY.md` 补充「AI 恰饭鉴定」数据流与安全边界。
+
 ## [3.0.0] - 2026-12-18
 
 > 框架优先的「可信 · 零点击 · 精简」版本：官方数据源收敛为一个 `OfficialSearchService`；空结果推广加
