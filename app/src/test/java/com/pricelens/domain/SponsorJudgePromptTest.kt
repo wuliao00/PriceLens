@@ -1,6 +1,8 @@
 package com.pricelens.domain
 
+import com.pricelens.data.remote.BiliRelatedVideo
 import com.pricelens.data.remote.BiliSubtitleLine
+import com.pricelens.data.remote.BiliVideoDetail
 import com.pricelens.data.remote.BiliVideoStats
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
