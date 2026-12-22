@@ -33,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pricelens.R
 import com.pricelens.data.remote.BiliApi
@@ -64,9 +65,11 @@ import com.pricelens.util.UrlOpener
  * 详情页新增两件事：
  *  1. 「近半年」筛选开关（[withinRecentWindow]，接口没给 pubdate 的条目照常保留）；
  *  2. 打开视频时装了 B站 App 走原生深链、没装才回落 https（修复旧版"恒为 https"）。
+ *
+ * 2026-12 再增：AI 恰饭鉴定入口（卡片档位胶囊 + 判案面板），没配 Key 时能把人送去设置页。
  */
 @Composable
-fun BiliReviewSection(searchViewModel: SearchViewModel) {
+fun BiliReviewSection(searchViewModel: SearchViewModel, onOpenSettings: () -> Unit = {}) {
     val loading by searchViewModel.loading.collectAsStateWithLifecycle()
     val keyword by searchViewModel.keyword.collectAsStateWithLifecycle()
     val videosAsync by searchViewModel.videos.collectAsStateWithLifecycle()
@@ -82,6 +85,14 @@ fun BiliReviewSection(searchViewModel: SearchViewModel) {
         videos.filter { withinRecentWindow(it.pubdate, nowEpochSec, REVIEW_WINDOW_MONTHS) }
     } else {
         videos
+    }
+
+    // 2026-12 AI 恰饭鉴定：面板挂在 Activity 作用域的 VM 上，弹层关掉再打开结论还在
+    val sponsorViewModel: SponsorAnalysisViewModel = hiltViewModel()
+    var sheetVideo by remember { mutableStateOf<BiliApi.BiliVideo?>(null) }
+    // 列表上的档位徽标只读缓存（不触发网络）；一次算完整张表，别在 item 里逐条读 prefs
+    val cachedGrades = remember(videos) {
+        videos.associate { it.bvid to sponsorViewModel.cachedGrade(it.bvid) }
     }
 
     Column(Modifier.fillMaxSize()) {
@@ -109,9 +120,24 @@ fun BiliReviewSection(searchViewModel: SearchViewModel) {
                 loading = loading,
                 biliInstalled = biliInstalled,
                 allowDeepLink = allowDeepLink,
-                nowEpochSec = nowEpochSec
+                nowEpochSec = nowEpochSec,
+                cachedGrades = cachedGrades,
+                onSponsor = { video ->
+                    sheetVideo = video
+                    sponsorViewModel.open(video)
+                }
             )
         }
+    }
+
+    if (sheetVideo != null) {
+        SponsorVerdictSheet(
+            onDismiss = { sheetVideo = null },
+            onOpenSettings = {
+                sheetVideo = null
+                onOpenSettings()
+            }
+        )
     }
 }
 
@@ -208,7 +234,9 @@ private fun BiliVideoBody(
     loading: Boolean,
     biliInstalled: Boolean,
     allowDeepLink: Boolean,
-    nowEpochSec: Long
+    nowEpochSec: Long,
+    cachedGrades: Map<String, String?> = emptyMap(),
+    onSponsor: (BiliApi.BiliVideo) -> Unit = {}
 ) {
     if (videosAsync is AsyncValue.Loading<*> || (loading && videos.isEmpty())) {
         ShimmerList()
@@ -286,7 +314,12 @@ private fun BiliVideoBody(
             }
         }
         items(sorted, key = { it.bvid }) { video ->
-            BiliVideoCard(video = video, pubdateLabel = pubdateLabel(video, nowEpochSec)) {
+            BiliVideoCard(
+                video = video,
+                pubdateLabel = pubdateLabel(video, nowEpochSec),
+                sponsorGrade = cachedGrades[video.bvid],
+                onSponsor = { onSponsor(video) }
+            ) {
                 val target = biliTarget(video.bvid, biliInstalled, allowDeepLink).url
                 if (target.isNotBlank()) UrlOpener.open(context, target)
             }
@@ -304,7 +337,13 @@ private fun pubdateLabel(video: BiliApi.BiliVideo, nowEpochSec: Long): String = 
 }
 
 @Composable
-fun BiliVideoCard(video: BiliApi.BiliVideo, pubdateLabel: String, onClick: () -> Unit) {
+fun BiliVideoCard(
+    video: BiliApi.BiliVideo,
+    pubdateLabel: String,
+    sponsorGrade: String? = null,
+    onSponsor: (() -> Unit)? = null,
+    onClick: () -> Unit
+) {
     PriceCard(modifier = Modifier.fillMaxWidth(), onClick = onClick) {
         AppImage(
             url = video.pic,
@@ -331,6 +370,25 @@ fun BiliVideoCard(video: BiliApi.BiliVideo, pubdateLabel: String, onClick: () ->
         Row {
             RiskChip(video.risk)
             KeywordChip(video.title)
+        }
+        // AI 恰饭鉴定入口：单独一行（三个胶囊挤一行会溢出卡片宽度）。
+        // 已鉴定过就把档位亮出来（点击仍可重开面板），没鉴定过给一个中性入口。
+        if (onSponsor != null) {
+            Spacer(Modifier.height(Dims.SpacingXS))
+            val grade = sponsorGrade?.let { com.pricelens.domain.EqGrade.parse(it) }
+            if (grade != null) {
+                SponsorGradeBadge(grade = grade, onClick = onSponsor)
+            } else {
+                AssistChip(
+                    onClick = onSponsor,
+                    label = { Text(stringResource(R.string.sponsor_chip_none), maxLines = 1) },
+                    colors = AssistChipDefaults.assistChipColors(
+                        labelColor = MaterialTheme.colorScheme.tertiary,
+                        containerColor = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.12f)
+                    ),
+                    border = null
+                )
+            }
         }
     }
 }
