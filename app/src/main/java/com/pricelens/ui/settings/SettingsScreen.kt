@@ -115,6 +115,11 @@ fun SettingsScreen(
             SettingsBand(stringResource(R.string.ai_model_title)) {
                 AiModelSection()
             }
+            // 2026-12：AI 恰饭鉴定（云端大模型，需自备 Key）—— 紧挨端侧识别，
+            // 两者是"要不要多一个 AI 能力"的同一条决策线，只是一个本地一个云端
+            SettingsBand(stringResource(R.string.sponsor_settings_title)) {
+                SponsorAiSection()
+            }
             SettingsBand(stringResource(R.string.layout_settings_group_data)) {
                 DataSection(
                     settings = settings,

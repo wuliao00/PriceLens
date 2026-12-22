@@ -30,6 +30,10 @@ object SecretKeys {
     const val PDD_DDK_CLIENT_ID = "pdd_ddk_client_id"
     const val PDD_DDK_CLIENT_SECRET = "pdd_ddk_client_secret"
     const val PDD_DDK_PID = "pdd_ddk_pid"
+
+    // 2026-12 AI 恰饭鉴定：大模型 API Key / 自定义 Base URL（Key 绝不进明文 prefs、不进备份/日志）
+    const val LLM_API_KEY = "llm_api_key"
+    const val LLM_BASE_URL = "llm_base_url"
 }
 
 /**
