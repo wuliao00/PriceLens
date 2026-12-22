@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
@@ -308,12 +310,14 @@ private fun probeCopy(ui: CookieProbeViewModel.Ui): String = when (ui) {
 
 /**
  * 设置页 · 关于区块：版本 / 隐私声明 / 免费声明弹窗 / 检查更新 / 重看新手引导。
+ * 2026-12：新增「使用范围声明」重看入口（只供学校交流使用）。
  */
 @Composable
 fun AboutSection(versionName: String, versionCode: Int, updateRepository: UpdateRepository, onReplayOnboarding: () -> Unit) {
     SettingsSubtitle(stringResource(R.string.settings_section_about))
 
     var showDisclaimer by remember { mutableStateOf(false) }
+    var showScope by remember { mutableStateOf(false) }
     val updateState by updateRepository.state.collectAsStateWithLifecycle()
 
     SettingsRow(
@@ -322,6 +326,16 @@ fun AboutSection(versionName: String, versionCode: Int, updateRepository: Update
     ) {
         TextButton(onClick = { showDisclaimer = true }) {
             Text(stringResource(R.string.settings_about_disclaimer))
+        }
+    }
+
+    // 2026-12：使用范围声明（只供学校交流使用）——首启是准入闸门，这里只是重看，不重复拦人
+    SettingsRow(
+        title = stringResource(R.string.settings_scope_entry),
+        desc = stringResource(R.string.settings_scope_entry_desc)
+    ) {
+        TextButton(onClick = { showScope = true }) {
+            Text(stringResource(R.string.settings_scope_entry))
         }
     }
 
@@ -362,6 +376,26 @@ fun AboutSection(versionName: String, versionCode: Int, updateRepository: Update
             text = { Text(stringResource(R.string.disclaimer_body)) },
             confirmButton = {
                 TextButton(onClick = { showDisclaimer = false }) {
+                    Text(stringResource(R.string.disclaimer_ok))
+                }
+            }
+        )
+    }
+
+    // 重看使用范围声明：可滚动 + 只有一个"我知道了"（这里不设"不同意并退出"——
+    // 那是首启准入闸门的按钮，在设置页里把人踢出应用没有意义）
+    if (showScope) {
+        AlertDialog(
+            onDismissRequest = { showScope = false },
+            title = { Text(stringResource(R.string.scope_title)) },
+            text = {
+                Text(
+                    stringResource(R.string.scope_body),
+                    modifier = Modifier.verticalScroll(rememberScrollState())
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = { showScope = false }) {
                     Text(stringResource(R.string.disclaimer_ok))
                 }
             }
