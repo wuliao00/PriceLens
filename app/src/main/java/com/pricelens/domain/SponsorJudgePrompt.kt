@@ -100,7 +100,7 @@ UP 主卖自己的产品、是他自己的生意，不是替甲方说话——�
   "confidence_reason": "依据是否充分"
 }
 铁律：先写 evidence 再定档；非评测类 → applicable:false 且 evidence 给空数组；信息不够就降 confidence，别硬猜；判例是刻度不是模板，别找同款句子；tactics 必须带字幕里真实存在的时间戳。
-""".trimIndent()
+    """.trimIndent()
 
     /** 判案 user 消息：卷宗材料 + 指令 */
     fun userMessage(detail: BiliVideoDetail, nowMs: Long): String =
@@ -237,8 +237,7 @@ UP 主卖自己的产品、是他自己的生意，不是替甲方说话——�
         return SimpleDateFormat("yyyy-MM-dd", Locale.CHINA).format(Date(epochSec * 1000))
     }
 
-    private fun formatDuration(seconds: Long): String =
-        if (seconds <= 0) "未知" else "${seconds / 60}分${seconds % 60}秒"
+    private fun formatDuration(seconds: Long): String = if (seconds <= 0) "未知" else "${seconds / 60}分${seconds % 60}秒"
 
     private fun dayDiff(a: Long, b: Long): Int? {
         if (a <= 0 || b <= 0) return null

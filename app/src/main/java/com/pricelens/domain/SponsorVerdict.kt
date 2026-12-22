@@ -139,14 +139,9 @@ object SponsorVerdictParser {
      *
      * @param subtitles 用于校验嘴替的时间戳（模型最容易在这里编造）
      * @param nowMs 鉴定时刻
-     * @param degraded 没抓到字幕（降级判案）
+n     * @param degraded 没抓到字幕（降级判案）
      */
-    fun parse(
-        raw: String,
-        subtitles: List<BiliSubtitleLine>?,
-        nowMs: Long,
-        degraded: Boolean
-    ): SponsorVerdict {
+    fun parse(raw: String, subtitles: List<BiliSubtitleLine>?, nowMs: Long, degraded: Boolean): SponsorVerdict {
         val json = extractJson(raw) ?: throw IllegalArgumentException("模型没有返回合法 JSON")
         val grade = EqGrade.parse(json.optString("eq_grade"))
             ?: gradeFromEvidence(json.optJSONArray("evidence"))
