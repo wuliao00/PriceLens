@@ -1,8 +1,6 @@
 package com.pricelens.domain
 
-import com.pricelens.data.remote.BiliRelatedVideo
 import com.pricelens.data.remote.BiliSubtitleLine
-import com.pricelens.data.remote.BiliVideoDetail
 import com.pricelens.data.remote.BiliVideoStats
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -97,7 +95,15 @@ class SponsorJudgePromptTest {
 
     @Test
     fun `优质线命中时数据面不贡献正分`() {
-        val stats = BiliVideoStats(view = 500_000, danmaku = 10_000, reply = 500, like = 50_000, favorite = 5_000, coin = 100, share = 5_000)
+        val stats = BiliVideoStats(
+            view = 500_000,
+            danmaku = 10_000,
+            reply = 500,
+            like = 50_000,
+            favorite = 5_000,
+            coin = 100,
+            share = 5_000
+        )
         val flags = SponsorJudgePrompt.computeDataFlags(stats, nowMs / 1000 - 30 * 86_400, nowMs)
         assertTrue(flags.qualityLine)
         assertEquals(0.0, flags.dataScore, 0.0)
