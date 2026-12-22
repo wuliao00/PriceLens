@@ -6,11 +6,11 @@
 >
 > Android 无障碍增强版 + Windows Electron 桌面版（安装器 + 便携版）+ Chrome/Edge 浏览器扩展
 >
-> 作者：**莫** | 版本：Android v3.0.0（UI 细节优化）/ Desktop v2.7.0 / Extension v1.0.0（安装包以 Releases 为准）
+> 作者：**莫** | 版本：Android v3.1.0（AI 恰饭鉴定）/ Desktop v2.7.0 / Extension v1.0.0（安装包以 Releases 为准）
 >
-> **v3.0.0（2026-12-17）UI 细节优化**：盯价页自动追价卡把「运行频率 / 仅 WiFi / 夜间暂停」收进可展开的「运行设置」摘要行
-> （默认折叠、当前值始终可见）；「爆料价」改为中性「参考」徽标、不再冒用绿色「正常」；搜索历史胶囊统一为暖金 tonal、
-> 首屏副标题收敛。详见 [CHANGELOG](CHANGELOG.md)、[Release Notes v3.0.0](RELEASE_NOTES_v3.0.0.md)。
+> **v3.1.0（2026-12-22）AI 恰饭鉴定**：评测视频的商单识别从词库标记升级成抓字幕 + 大模型判案（移植「诚实豆沙包」
+> 判案逻辑，S/A/B/C 情商指数 + 证据时间点跳转 + 嘴替翻译，需自备 API Key）；新增「只供学校交流使用」首启准入声明。
+> 详见 [CHANGELOG](CHANGELOG.md)、[Release Notes v3.1.0](RELEASE_NOTES_v3.1.0.md)。
 >
 > 🏠 **在线介绍页**：<https://wuliao00.github.io/PriceLens/>（含下载、真机截图、宣传片入口）
 >
@@ -48,6 +48,7 @@
 | **什么值得买/慢慢买** 爬取 · **找券**（值得买券频道） | ✅ | ✅ |
 | **识货（shihuo.cn）** 比价兜底源 | ✅ | ✅（匿名接口返回空时如实降级） |
 | **商单/夸大宣传标记**（诚实豆沙包规则） | ✅ | ✅（含「不恰饭/无广告」否定豁免） |
+| **AI 恰饭鉴定**（抓字幕 + 大模型判案，S/A/B/C 情商指数 + 证据时间点跳转） | ✅ 需自备 API Key | — |
 | **咕咚/Keep** 运动装备比价 | ✅ | ✅ |
 | 价格历史曲线（最低/最高/大促标注） | ✅ | ✅ |
 | 优惠券一键复制 | ✅ | ✅ |
@@ -120,7 +121,7 @@
 
 | 平台 | Gitee（国内直链，免登录） | GitHub Release |
 |------|--------|----------|
-| **Android v3.0.0**（最新，UI 细节优化） | [PriceLens-3.0.0.apk](https://gitee.com/wuliao11541/PriceLens/raw/dist/PriceLens-3.0.0.apk) | [Release v3.0.0](https://github.com/wuliao00/PriceLens/releases/tag/v3.0.0)（APK + 桌面端；Release Notes） |
+| **Android v3.1.0**（最新，AI 恰饭鉴定） | [PriceLens-3.1.0.apk](https://gitee.com/wuliao11541/PriceLens/raw/dist/PriceLens-3.1.0.apk) | [Release v3.1.0](https://github.com/wuliao00/PriceLens/releases/tag/v3.1.0)（APK + 桌面端；Release Notes） |
 | **Windows v2.7.0** | 本版未制分卷；可直连 GitHub 时用右栏 | [GitHub Release v2.7.0-desktop](https://github.com/wuliao00/PriceLens/releases/tag/v2.7.0-desktop)（安装器/便携 zip） |
 | Windows v2.6.0 + **扩展 v1.0.0**（旧版） | [Gitee 分卷签名包（13×9MiB，免登录）](https://gitee.com/wuliao11541/PriceLens/raw/dist/README-desktop-2.6.0.md) | [GitHub Release v2.6.0-desktop](https://github.com/wuliao00/PriceLens/releases/tag/v2.6.0-desktop)（安装器/便携 zip/扩展） |
 
@@ -141,22 +142,22 @@
 下载后比对下面对应版本的 sha256。端侧模型的国内镜像见
 [docs/模型下载镜像.md](docs/模型下载镜像.md)。
 
-**v3.0.0 的正式包**在 Gitee 的 `dist` 孤儿分支（应用内更新的主源，
+**v3.1.0 的正式包**在 Gitee 的 `dist` 孤儿分支（应用内更新的主源，
 已回读校验：Gitee raw 下载回来的文件与 CI 签名产物 sha256 逐字节相同），
-包体 3,743,344 字节，
-`sha256 = 6cf5fccd5ef6033774380f5243af24e29a3f59302ae061e3069b6a179f60f36d`
+包体 3,800,880 字节，
+`sha256 = 6ed44ede01e8a8600c49292b6932bd3b5165e22a4650c2e4747c457c5d19d867`
 （这个值与 `update.json` 里的 `sha256` 必须一致；每次重新出包都三处同步：清单、
 `dist` 分支的包、GitHub Release 附件）。
 ⚠️ **v2.7.0 起改用正式 release 密钥签名**（此前 ≤2.6.5 的对外包为 debug 密钥签名）：从 ≤2.6.5 覆盖安装 2.7.0
 会因签名不同失败，需**卸载重装一次**，本机自采的盯价数据会清空，深表歉意。
-**2.7.0 / 2.8.0 / 2.8.0.1 / 2.8.0.2 / 2.8.0.3 / 2.8.0.4 / 2.8.0.5 / 2.8.0.6 / 2.9.0 / 2.9.1 / 3.0.0 十一版已逐版核对为同一枚密钥**
-（证书 `CN=wuliao00, OU=PriceLens`，SHA-256 `c759cbb8…05b5e0`），所以这十一版之间可直接覆盖升级、
+**2.7.0 / 2.8.0 / 2.8.0.1 / 2.8.0.2 / 2.8.0.3 / 2.8.0.4 / 2.8.0.5 / 2.8.0.6 / 2.9.0 / 2.9.1 / 3.0.0 / 3.1.0 十二版已逐版核对为同一枚密钥**
+（证书 `CN=wuliao00, OU=PriceLens`，SHA-256 `c759cbb8…05b5e0`），所以这十二版之间可直接覆盖升级、
 数据不丢，应用内"检查更新"也能直接升，不再断链。
 
-> **v3.0.0 UI 细节优化（2026-12-17）**：盯价页自动追价卡默认收进「运行设置」摘要行，点开才露出频率 / 仅 WiFi /
-> 夜间暂停（自动化中心页仍全展开）；概览「各源报价」的有价爆料价改中性「参考」徽标与次要色价格；最近搜索 /
-> 搜索历史统一暖金 tonal 胶囊；首屏金卡副标题收敛。由 `v3.0.0` tag 触发 CI 签名构建并自动建 Release
-> （正文自动带 APK sha256）。真机截图待设备接回后补，见 [Release Notes](RELEASE_NOTES_v3.0.0.md)。
+> **v3.1.0 AI 恰饭鉴定（2026-12-22）**：评测视频的商单识别从词库标记升级成抓字幕 + 大模型判案
+> （S/A/B/C 情商指数、证据时间点跳转、嘴替翻译，需自备 API Key）；新增「只供学校交流使用」首启准入声明。
+> 由 `v3.1.0` tag 触发 CI 签名构建并自动建 Release（正文自动带 APK sha256）。
+> 见 [Release Notes](RELEASE_NOTES_v3.1.0.md)。
 
 
 ---

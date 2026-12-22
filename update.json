@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-18T14:51:21Z",
+  "generatedAt": "2026-12-22T14:59:00Z",
   "channel": "stable",
   "latest": {
-    "versionCode": 34,
-    "versionName": "3.0.0",
-    "releaseDate": "2026-12-18"
+    "versionCode": 35,
+    "versionName": "3.1.0",
+    "releaseDate": "2026-12-22"
   },
   "minSupportedVersionCode": 14,
   "forceBelow": 13,
@@ -13,12 +13,12 @@
   "apkUrls": [
     {
       "label": "Gitee（国内直连）",
-      "url": "https://gitee.com/wuliao11541/PriceLens/raw/dist/PriceLens-3.0.0.apk",
+      "url": "https://gitee.com/wuliao11541/PriceLens/raw/dist/PriceLens-3.1.0.apk",
       "kind": "apk"
     },
     {
       "label": "GitHub Release",
-      "url": "https://github.com/wuliao00/PriceLens/releases/download/v3.0.0/PriceLens-3.0.0.apk",
+      "url": "https://github.com/wuliao00/PriceLens/releases/download/v3.1.0/PriceLens-3.1.0.apk",
       "kind": "apk"
     },
     {
@@ -28,17 +28,17 @@
     },
     {
       "label": "GitHub Release 页",
-      "url": "https://github.com/wuliao00/PriceLens/releases/tag/v3.0.0",
+      "url": "https://github.com/wuliao00/PriceLens/releases/tag/v3.1.0",
       "kind": "page"
     }
   ],
-  "sha256": "6cf5fccd5ef6033774380f5243af24e29a3f59302ae061e3069b6a179f60f36d",
-  "sizeBytes": 3743344,
+  "sha256": "6ed44ede01e8a8600c49292b6932bd3b5165e22a4650c2e4747c457c5d19d867",
+  "sizeBytes": 3800880,
   "notes": [
-    "3.0.0 可信·零点击·精简版：官方数据源收敛为 OfficialSearchService（本机凭证→30 分钟缓冲→官方接口→成功回写，失败不缓存）",
-    "空结果拼多多推广新增相关度/置信度守卫：只展示高相关/相关的官方条目并显式标注（HIGH/MEDIUM），无关条目不展示；仍仅在本机已配置拼多多凭证时出现",
-    "规则/规格文档大胆瘦身：删除 5 份大文档（约 356 KB / 3686 行），docs Markdown 体积 -71%，新增 99 行 docs/ARCHITECTURE.md",
-    "设置页官方数据源拆分为京东/拼多多两个单一职责块；京东官方精选与拼多多官方搜索实测可用；拼多多凭证仅本机加密保存，APK 不内置任何密钥",
+    "3.1.0 AI 恰饭鉴定：评测视频的商单识别从词库标记升级为抓字幕 + 大模型判案（移植诚实豆沙包判案逻辑），S/A/B/C 四档情商指数、证据时间点跳转、嘴替翻译，需自备 API Key",
+    "新增「只供学校交流使用」首启准入声明：15 秒读秒，不可点外部或返回键绕过，不同意即退出",
+    "多服务商接入层：DeepSeek / Anthropic / Kimi / Gemini / Qwen，Base URL 只允许 https + 官方域名白名单；API Key 走 SecretStore（KeyStore AES-GCM）",
+    "设置页新增「AI 恰饭鉴定」；评测卡片新增档位胶囊与判案面板；BiliApi 字幕轨获取补上 wbi 签名版",
     "在线介绍页：https://wuliao00.github.io/PriceLens/"
   ],
   "cooldownHours": 24

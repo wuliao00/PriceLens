@@ -30,4 +30,17 @@
 
 - 新增 27 例单测全绿：`SponsorVerdictParserTest`(11) / `LlmProvidersTest`(7) / `SponsorJudgePromptTest`(9)。
 - PR #46 CI（run `51085546296`）：Android Build & Test / Desktop Build & Test / Security Scan 全绿。
-- 待 tag 发布后回填：`PriceLens-3.1.0.apk` 的 sha256 / 大小 / 证书与 CI run。
+
+## 产物校验（2026-12-22 正式发布）
+
+- `PriceLens-3.1.0.apk` — 3,800,880 B
+  - sha256 `6ed44ede01e8a8600c49292b6932bd3b5165e22a4650c2e4747c457c5d19d867`
+  - `aapt2 dump badging`：versionCode 35 / versionName 3.1.0
+  - 证书 `CN=wuliao00, OU=PriceLens`，SHA-256 `c759cbb8ca2bda75799d75336d615390ec5737d83cb588703bef09821205b5e0`（与 3.0.0 同一把）
+  - apksigner：v2 签名验证通过，1 个签名者
+
+## CI 证据
+
+- PR #46 `51085546296`（aafa0f4）：success（Android Build & Test / Desktop Build & Test / Security Scan）。
+- tag `v3.1.0` `51086722382`（ef4432a）：success（Release APK 构建签名并自动创建 GitHub Release）。
+- main 推送 `51086687018`（ef4432a）：success（含 Update Manifest & Gitee Mirror）。
