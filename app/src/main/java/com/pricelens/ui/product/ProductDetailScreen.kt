@@ -107,7 +107,9 @@ fun ProductDetailScreen(
     initialSection: ProductSection = ProductSection.PRICE,
     accuracy: AccuracyView? = null,
     onReportAccuracyIssue: (AccuracyIssueView) -> Unit = {},
-    onAddToPriceProtection: (title: String, platform: String, price: Double) -> Unit = { _, _, _ -> }
+    onAddToPriceProtection: (title: String, platform: String, price: Double) -> Unit = { _, _, _ -> },
+    // 2026-12：评测段的「AI 恰饭鉴定」没配 Key 时要能把人送到设置页（面板本身不认识路由）
+    onOpenSettings: () -> Unit = {}
 ) {
     // Activity 作用域的盯价 VM：MainActivity 里 hiltViewModel() 拿到的就是同一个实例，
     // 所以这里改目标价，「盯价」页与后台轮次看到的是同一份数据。
@@ -163,7 +165,7 @@ fun ProductDetailScreen(
                         onAddToPriceProtection = onAddToPriceProtection
                     )
                     ProductSection.COUPON -> ProductCouponSection(searchViewModel)
-                    ProductSection.REVIEW -> BiliReviewSection(searchViewModel)
+                    ProductSection.REVIEW -> BiliReviewSection(searchViewModel, onOpenSettings)
                 }
             }
         }
